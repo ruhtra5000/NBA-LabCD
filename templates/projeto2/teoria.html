@@ -6,6 +6,412 @@ Teoria
 
 {% block content %}
 
-<h1>Teoria (por trás dos algoritmos)</h1>
+<style>
+    .formula-box {
+        background-color: #F8FAFC;
+        border-left: 4px solid #4F46E5;
+        padding: 14px 18px;
+        margin: 12px 0;
+        font-family: monospace;
+        font-size: 14px;
+        color: #1E293B;
+        border-radius: 0 8px 8px 0;
+    }
+</style>
+
+<h1>Teoria</h1>
+
+<section class="kmeans" id="kmeans">
+    <h2>K-Means</h2>
+    <p class="descricao-secao">
+        O K-Means é um algoritmo de aprendizado não supervisionado
+        utilizado para agrupar observações com características
+        semelhantes. Seu funcionamento consiste em dividir um
+        conjunto de dados em K grupos, buscando reunir observações
+        próximas entre si e separar aquelas que apresentam
+        características diferentes.
+        
+        O algoritmo utiliza centroides para representar cada grupo
+        e a distância entre as observações e esses centroides
+        para determinar a qual cluster cada elemento pertence.
+        Esse processo é repetido até que os agrupamentos
+        se estabilizem.
+    </p>
+
+
+    <!-- PARTE MATEMÁTICA -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Fundamentos matemáticos do K-Means
+        </div>
+
+        <p>
+            O funcionamento matemático do K-Means é baseado
+            na minimização das distâncias entre as observações
+            e os centroides dos clusters aos quais pertencem.
+            Para isso, o algoritmo executa um processo iterativo
+            composto por duas etapas principais: atribuição
+            das observações aos grupos e atualização dos centroides.
+        </p>
+
+        <p>
+            Considere um conjunto de dados com n observações,
+            representadas por vetores de características,
+            e uma quantidade K de clusters. Cada observação
+            é representada por um vetor:
+        </p>
+
+        <div class="formula-box">
+            xᵢ = (xᵢ₁, xᵢ₂, ..., xᵢₚ)
+        </div>
+
+        <p>
+            Em que p representa a quantidade de variáveis
+            utilizadas na análise. No projeto, são utilizadas
+            sete variáveis estatísticas das partidas da NBA.
+        </p>
+
+        <p>
+            Inicialmente, são definidos K centroides,
+            representados por:
+        </p>
+
+        <div class="formula-box">
+            μ₁, μ₂, ..., μₖ
+        </div>
+
+        <p>
+            A partir desses centroides, o algoritmo executa
+            as seguintes etapas:
+        </p>
+
+        <h4>1. Atribuição das observações</h4>
+
+        <p>
+            Cada observação é associada ao centroide mais próximo,
+            utilizando a distância Euclidiana como medida
+            de proximidade.
+        </p>
+
+        <div class="formula-box">
+            C(xᵢ) = arg minₖ ||xᵢ - μₖ||²
+        </div>
+
+        <p>
+            Dessa forma, cada observação passa a pertencer
+            ao cluster cujo centroide apresenta a menor
+            distância em relação às suas características.
+        </p>
+
+        <h4>2. Atualização dos centroides</h4>
+
+        <p>
+            Após a atribuição das observações, os centroides
+            são recalculados utilizando a média das observações
+            pertencentes a cada cluster.
+        </p>
+
+        <div class="formula-box">
+            μₖ = (1 / |Cₖ|) · ∑ xᵢ
+            <br>
+            xᵢ ∈ Cₖ
+        </div>
+
+        <p>
+            Esse cálculo desloca cada centroide para a posição
+            correspondente à média das características
+            das observações que compõem seu grupo.
+        </p>
+
+        <h4>3. Função de custo</h4>
+
+        <p>
+            O objetivo do algoritmo é minimizar a soma dos
+            quadrados das distâncias entre cada observação
+            e o centroide de seu respectivo cluster.
+            Essa medida é conhecida como soma dos quadrados
+            intra-cluster (WCSS).
+        </p>
+
+        <div class="formula-box">
+            J = ∑ₖ₌₁ᴷ ∑<sub>xᵢ ∈ Cₖ</sub>
+            ||xᵢ - μₖ||²
+        </div>
+
+        <p>
+            Quanto menor o valor dessa função, menor é a
+            dispersão das observações em relação aos
+            centroides dos respectivos grupos.
+        </p>
+
+        <p>
+            As etapas de atribuição e atualização são repetidas
+            até que os centroides deixem de apresentar alterações
+            significativas ou que seja atingido o limite
+            máximo de iterações.
+        </p>
+    </section>
+
+
+    <!-- CENTROIDE -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            O que é um centroide?
+        </div>
+
+        <p>
+            O centroide é um ponto que representa o centro
+            de um cluster. Ele é calculado a partir da média
+            dos valores de todas as observações pertencentes
+            àquele grupo, considerando cada variável analisada.
+        </p>
+
+        <p>
+            No contexto do projeto, cada centroide representa
+            um perfil médio de desempenho das equipes nas
+            partidas, considerando pontos, rebotes, assistências,
+            roubos de bola, bloqueios, faltas pessoais e
+            cestas de três pontos.
+        </p>
+
+        <div class="formula-box">
+            μₖ = (μₖ₁, μₖ₂, ..., μₖₚ)
+        </div>
+
+        <p>
+            Assim, um centroide não corresponde necessariamente
+            a uma partida real, mas a uma combinação das médias
+            das características das observações de seu cluster.
+        </p>
+    </section>
+
+
+    <!-- DISTÂNCIA EUCLIDIANA -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Distância Euclidiana
+        </div>
+
+        <p>
+            A distância Euclidiana é uma medida utilizada
+            para calcular a distância entre dois pontos
+            em um espaço multidimensional. No K-Means,
+            ela permite identificar qual centroide está
+            mais próximo de determinada observação.
+        </p>
+
+        <p>
+            Para duas observações representadas por vetores
+            com p características, a distância Euclidiana
+            é calculada da seguinte maneira:
+        </p>
+
+        <div class="formula-box">
+            d(x, μ) = √[∑ⱼ₌₁ᵖ (xⱼ - μⱼ)²]
+        </div>
+
+        <p>
+            O cálculo considera a diferença entre cada
+            característica da observação e a característica
+            correspondente do centroide, elevando essas
+            diferenças ao quadrado e somando seus resultados.
+            Por fim, é extraída a raiz quadrada.
+        </p>
+
+        <p>
+            No projeto, a distância considera simultaneamente
+            as sete variáveis utilizadas na clusterização.
+            Por isso, a padronização dos dados é importante:
+            ela evita que variáveis com escalas maiores
+            tenham influência desproporcional no cálculo.
+        </p>
+    </section>
+
+
+    <!-- ATRIBUIÇÃO -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Atribuição das observações aos clusters
+        </div>
+
+        <p>
+            Depois de definidos os centroides, o algoritmo
+            calcula a distância entre cada observação
+            e todos os centroides existentes.
+        </p>
+
+        <p>
+            A observação é atribuída ao cluster que apresenta
+            a menor distância. Esse procedimento é realizado
+            para todos os elementos do conjunto de dados.
+        </p>
+
+        <div class="formula-box">
+            Cluster(xᵢ) = arg minₖ d(xᵢ, μₖ)
+        </div>
+
+        <p>
+            Por exemplo, uma partida pode estar mais próxima
+            do centroide do Cluster 1 do que dos centroides
+            dos Clusters 2 e 3. Nesse caso, ela será
+            classificada no Cluster 1.
+        </p>
+    </section>
+
+
+    <!-- RECÁLCULO DOS CENTROIDES -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Recálculo dos centroides
+        </div>
+
+        <p>
+            Depois que todas as observações são atribuídas
+            aos clusters, o algoritmo recalcula a posição
+            dos centroides.
+        </p>
+
+        <p>
+            Para isso, calcula a média de cada variável
+            considerando somente as observações pertencentes
+            ao respectivo grupo.
+        </p>
+
+        <div class="formula-box">
+            μₖ = (1 / nₖ) · ∑<sub>xᵢ ∈ Cₖ</sub> xᵢ
+        </div>
+
+        <p>
+            Em que nₖ representa a quantidade de observações
+            pertencentes ao cluster k. Como resultado,
+            os centroides podem mudar de posição, alterando
+            também a proximidade das observações em relação
+            aos grupos.
+        </p>
+
+        <p>
+            Após essa atualização, o algoritmo repete
+            a etapa de atribuição, verificando novamente
+            a qual cluster cada observação deve pertencer.
+        </p>
+    </section>
+
+
+    <!-- CONVERGÊNCIA -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Convergência
+        </div>
+
+        <p>
+            A convergência ocorre quando o algoritmo
+            atinge uma condição de estabilidade. Isso significa
+            que as alterações nos centroides ou nas atribuições
+            das observações se tornam suficientemente pequenas.
+        </p>
+
+        <p>
+            Quando isso acontece, o algoritmo encerra
+            as iterações e considera os agrupamentos
+            encontrados como resultado final.
+        </p>
+
+        <p>
+            Entretanto, o K-Means também pode encerrar
+            sua execução quando atinge o número máximo
+            de iterações definido, mesmo que ainda existam
+            pequenas alterações possíveis nos agrupamentos.
+        </p>
+    </section>
+
+
+    <!-- FUNÇÃO DE CUSTO -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Função de custo e WCSS
+        </div>
+
+        <p>
+            A função de custo mede a dispersão interna
+            dos clusters, calculando a soma dos quadrados
+            das distâncias entre as observações e os
+            centroides aos quais foram atribuídas.
+        </p>
+
+        <div class="formula-box">
+            WCSS = ∑ₖ₌₁ᴷ ∑<sub>xᵢ ∈ Cₖ</sub>
+            ||xᵢ - μₖ||²
+        </div>
+
+        <p>
+            O algoritmo procura minimizar esse valor.
+            Assim, observações mais próximas de seus
+            respectivos centroides contribuem para uma
+            menor função de custo.
+        </p>
+
+        <p>
+            É importante destacar que aumentar a quantidade
+            de clusters tende a reduzir o WCSS, pois os
+            grupos ficam mais específicos. Entretanto,
+            isso não significa necessariamente que a
+            qualidade da separação entre os clusters
+            seja melhor.
+        </p>
+    </section>
+
+
+    <!-- INICIALIZAÇÃO -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Influência da inicialização dos centroides
+        </div>
+
+        <p>
+            O resultado do K-Means pode variar dependendo
+            das posições iniciais dos centroides. Como
+            o algoritmo utiliza essas posições para
+            iniciar as atribuições, diferentes inicializações
+            podem levar a diferentes agrupamentos finais.
+        </p>
+
+        <p>
+            Uma inicialização desfavorável pode fazer
+            com que o algoritmo encontre uma solução
+            com maior valor de função de custo, ficando
+            preso em um mínimo local em vez de encontrar
+            a melhor solução possível.
+        </p>
+
+        <p>
+            Para reduzir esse problema, é comum executar
+            o K-Means diversas vezes com diferentes
+            inicializações, selecionando o resultado
+            com menor inércia (WCSS).
+        </p>
+
+        <p>
+            No projeto, são utilizados os seguintes parâmetros:
+        </p>
+
+        <div class="formula-box">
+            init = "k-means++"
+            <br>
+            n_init = 20
+            <br>
+            random_state = 42
+        </div>
+
+        <p>
+            O método k-means++ busca escolher centroides
+            iniciais mais bem distribuídos. O parâmetro
+            n_init determina a quantidade de execuções
+            com inicializações diferentes, enquanto
+            random_state permite reproduzir os resultados
+            obtidos.
+        </p>
+    </section>
+</section>
+
 
 {% endblock %}
