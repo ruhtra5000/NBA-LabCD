@@ -56,13 +56,26 @@ dados = dados.dropna()
 scaler = StandardScaler()
 dados_padronizados = scaler.fit_transform(dados)
 
+def analisarPerfisClusters(resultado):
+    colunas = [
+        "pontos",
+        "total_rebotes",
+        "assistencias",
+        "roubos_bola",
+        "bloqueios",
+        "faltas_pessoais",
+        "cestas_3_pontos_convertidas"
+    ]
+
+    return resultado.groupby("cluster")[colunas].mean().round(2)
+
 # Executa algoritmo K-Means
 def executarKMeans(k: int):
     # Criação do modelo
     modelo = KMeans(
         n_clusters=k,
         init="k-means++",
-        n_init=10,
+        n_init=20,
         random_state=42
     )
 

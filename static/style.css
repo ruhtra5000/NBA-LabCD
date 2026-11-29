@@ -269,6 +269,71 @@ tbody tr:hover {
     margin-bottom: 0;
 }
 
+
+.subcards-clusters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.subcard-cluster {
+    padding: 18px;
+    background-color: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+}
+
+.subcard-cluster h4 {
+    margin: 0 0 10px 0;
+    color: #263B5E;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.subcard-cluster p {
+    margin: 0;
+    color: #4B5563;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.indicadores-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+}
+
+.indicadores-cluster span {
+    padding: 6px 9px;
+    background-color: #EEF2FF;
+    color: #4338CA;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.observacao-cluster {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #E5E7EB;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.explicacao-recomendacao {
+    border-color: #A5B4FC;
+}
+
+@media (max-width: 768px) {
+    .subcards-clusters {
+        grid-template-columns: 1fr;
+    }
+}
+
+
 /* SELEÇAO DE VARIÁVEIS */
 .botoes-variaveis {
     display: flex;

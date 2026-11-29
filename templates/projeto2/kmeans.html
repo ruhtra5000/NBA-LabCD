@@ -219,4 +219,350 @@ K-Means
     </div>
 </section>
 
+<section class="config-k-means">
+    <h2>Configuração do K-Means</h2>
+    
+    <p class="descricao-secao">
+        O algoritmo K-Means utiliza parâmetros que controlam a formação
+        dos agrupamentos e a execução do processo de clusterização.
+        A configuração apresentada abaixo busca proporcionar agrupamentos consistentes
+        e reproduzíveis, reduzindo a influência de escolhas iniciais
+        desfavoráveis dos centroides. Além disso, permite avaliar
+        diferentes quantidades de clusters e comparar os resultados
+        obtidos em cada configuração.
+    </p>
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Parâmetros utilizados</div>
+        <h3>n_clusters = k</h3>
+        <p>
+            Define a quantidade de clusters que serão formados.
+            O valor é selecionado pelo usuário, podendo ser 2, 3 ou 4.
+        </p>
+    
+        <h3>init = "k-means++"</h3>
+        <p>
+            Determina o método de inicialização dos centroides,
+            buscando posições iniciais mais bem distribuídas
+            para melhorar a formação dos agrupamentos.
+        </p>
+    
+        <h3>n_init = 20</h3>
+        <p>
+            Estabelece que o algoritmo será executado com vinte
+            inicializações diferentes, selecionando a solução
+            com menor inércia.
+        </p>
+        
+        <h3>random_state = 42</h3>
+        <p>
+            Controla a aleatoriedade do processo, permitindo
+            reproduzir os mesmos resultados em diferentes execuções.
+        </p>
+    </section>
+    
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Fundamentação teórica</div>
+    
+        <p>
+            Para ver mais sobre a explicação teórica do funcionamento 
+            do algoritmo de clusterização K-Means, 
+            veja a página de <a href="{{ url_for('proj2.teoria', _anchor='kmeans') }}">Teoria</a>.
+        </p>
+    </section>
+</section>
+
+<section>
+    <h2>Seleção de configuração de K e Análise dos perfis por cluster</h2>
+    
+    <p class="descricao-secao">
+        Embasamento e escolha do K, baseando-se na análise detalhada dos
+        perfis de cada cluster para cada configuração de K.
+    </p>
+
+    <!-- CONFIGURAÇÃO K = 2 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 2
+        </div>
+
+        <p>
+            A configuração com dois clusters apresenta uma divisão
+            principalmente relacionada à produção ofensiva das equipes,
+            diferenciando partidas com maiores e menores médias de
+            pontos, assistências e cestas de três pontos.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Maior produção ofensiva</h4>
+
+                <p>
+                    Partidas caracterizadas por maior produção ofensiva
+                    e participação coletiva, apresentando as maiores
+                    médias de pontos, assistências, roubos de bola
+                    e cestas de três pontos.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>125,76 pontos</span>
+                    <span>30,74 assistências</span>
+                    <span>15,77 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Menor produção ofensiva</h4>
+
+                <p>
+                    Partidas que apresentam menor produção ofensiva,
+                    com médias inferiores de pontos, assistências,
+                    roubos de bola e cestas de três pontos em
+                    comparação ao outro grupo.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>107,39 pontos</span>
+                    <span>23,49 assistências</span>
+                    <span>11,34 cestas de 3</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            O K = 2 proporciona uma divisão mais geral dos padrões
+            de desempenho, sem distinguir de maneira expressiva
+            características específicas como rebotes e bloqueios.
+        </p>
+    </section>
+
+
+    <!-- CONFIGURAÇÃO K = 3 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 3
+        </div>
+
+        <p>
+            A configuração com três clusters permite identificar
+            características mais específicas das partidas,
+            diferenciando a produção ofensiva, o desempenho geral
+            e o destaque em variáveis defensivas.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Maior produção ofensiva</h4>
+
+                <p>
+                    Partidas com maior capacidade ofensiva e participação
+                    coletiva, apresentando as maiores médias de pontos,
+                    assistências, roubos de bola e cestas de três pontos.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>127,20 pontos</span>
+                    <span>31,44 assistências</span>
+                    <span>16,26 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Menor produção geral</h4>
+
+                <p>
+                    Partidas com menores médias de pontos, rebotes
+                    e bloqueios, apresentando também menor produção
+                    ofensiva em comparação aos demais grupos.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>106,88 pontos</span>
+                    <span>39,63 rebotes</span>
+                    <span>3,34 bloqueios</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 2 — Destaque em rebotes e bloqueios</h4>
+
+                <p>
+                    Partidas caracterizadas por maior desempenho
+                    nos rebotes e na proteção defensiva, apresentando
+                    as maiores médias dessas duas variáveis.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>48,31 rebotes</span>
+                    <span>6,68 bloqueios</span>
+                    <span>111,62 pontos</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            O K = 3 consegue distinguir um perfil com destaque
+            em rebotes e bloqueios, característica que não aparece
+            de maneira tão evidente na configuração com dois clusters.
+        </p>
+    </section>
+
+
+    <!-- CONFIGURAÇÃO K = 4 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 4
+        </div>
+
+        <p>
+            A configuração com quatro clusters proporciona uma
+            divisão mais detalhada, permitindo identificar diferentes
+            padrões ofensivos e defensivos, além de características
+            relacionadas à quantidade de faltas pessoais.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Destaque defensivo</h4>
+
+                <p>
+                    Partidas com maiores médias de rebotes e bloqueios,
+                    indicando maior desempenho nessas duas dimensões
+                    defensivas.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>49,16 rebotes</span>
+                    <span>7,14 bloqueios</span>
+                    <span>116,83 pontos</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Menor produção ofensiva</h4>
+
+                <p>
+                    Partidas com as menores médias de pontos,
+                    assistências e cestas de três pontos,
+                    caracterizando menor produção ofensiva.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>102,68 pontos</span>
+                    <span>21,86 assistências</span>
+                    <span>10,30 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 2 — Maior incidência de faltas</h4>
+
+                <p>
+                    Partidas com a maior média de faltas pessoais
+                    entre os grupos, apresentando também médias
+                    intermediárias de pontos e assistências.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>21,63 faltas</span>
+                    <span>115,49 pontos</span>
+                    <span>26,97 assistências</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 3 — Maior produção ofensiva</h4>
+
+                <p>
+                    Partidas com maior capacidade ofensiva e participação
+                    coletiva, liderando em pontos, assistências,
+                    roubos de bola e cestas de três pontos.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>129,84 pontos</span>
+                    <span>32,84 assistências</span>
+                    <span>17,40 cestas de 3</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            Apesar de apresentar maior detalhamento, essa configuração
+            possui o menor Silhouette Score entre as três avaliadas,
+            indicando uma separação menos definida entre os grupos.
+        </p>
+    </section>
+
+
+    <!-- RECOMENDAÇÃO -->
+    <section class="explicacao-teste explicacao-recomendacao">
+        <div class="explicacao-teste-titulo">
+            Escolha da configuração de K
+        </div>
+
+        <p>
+            Considerando os resultados obtidos, a configuração com
+            três clusters (K = 3) apresenta um equilíbrio interessante
+            entre detalhamento dos perfis e facilidade de interpretação.
+            Embora não possua o maior Silhouette Score, permite
+            identificar padrões distintos de produção ofensiva e
+            desempenho defensivo.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>K = 2 — Maior Silhouette Score</h4>
+
+                <p>
+                    Apresenta a melhor separação relativa entre
+                    os grupos, com score de 0,176. Entretanto,
+                    oferece uma divisão mais geral, principalmente
+                    entre partidas de maior e menor produção ofensiva.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>K = 3 — Melhor equilíbrio interpretativo</h4>
+
+                <p>
+                    Apresenta score de 0,133, mas permite identificar
+                    três perfis com características distintas:
+                    maior produção ofensiva, menor produção geral
+                    e destaque em rebotes e bloqueios.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>K = 4 — Maior detalhamento</h4>
+
+                <p>
+                    Permite identificar quatro perfis, incluindo
+                    um grupo com maior incidência de faltas.
+                    Entretanto, apresenta o menor score (0,118),
+                    sugerindo menor qualidade de separação entre
+                    os agrupamentos.
+                </p>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            Portanto, <strong>K = 3 é a configuração escolhida para a análise
+            dos perfis, considerando a diversidade de características
+            identificadas e a possibilidade de interpretar os grupos.</strong>
+            K = 2 permanece como alternativa com melhor resultado
+            segundo o critério de Silhouette.
+        </p>
+    </section>
+
+
+</section>
+
 {% endblock %}
