@@ -8,4 +8,484 @@ Hierarchical Clustering
 
 <h1>Hierarchical Clustering</h1>
 
+<h2>Selecione a quantidade K de clusters</h2>
+
+<div class="seletor-k">
+    <a href="{{ url_for('proj2.hierarchical', k=2) }}"
+       class="botao-k {% if k == 2 %}selecionado{% endif %}">
+        K = 2
+    </a>
+    <a href="{{ url_for('proj2.hierarchical', k=3) }}"
+       class="botao-k {% if k == 3 %}selecionado{% endif %}">
+        K = 3
+    </a>
+    <a href="{{ url_for('proj2.hierarchical', k=4) }}"
+       class="botao-k {% if k == 4 %}selecionado{% endif %}">
+        K = 4
+    </a>
+</div>
+
+<section class="categorizacao">
+    <h2>Características dos clusters</h2>
+
+    <p class="descricao-secao">
+        Identificação dos clusters de acordo com as características
+        predominantes nas partidas analisadas.
+    </p>
+
+    <div class="grid-categorias">
+        {% for categoria in categorias %}
+            <div class="card-categoria">
+                <div class="card-cabecalho">
+                    <h4>{{ categoria.nome }}</h4>
+                    <span>Cluster {{ categoria.cluster }}</span>
+                </div>
+
+                <p>{{ categoria.descricao }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="grafico-dispersao" id="dispersao">
+    <h2>Gráfico de dispersão</h2>
+    <p class="descricao-secao">
+        Selecione as variáveis que deseja comparar.
+    </p>
+
+    <form method="GET" 
+          action="{{ url_for('proj2.hierarchical', k=k, _anchor='dispersao') }}"
+          class="filtros-grafico"
+    >
+        <div class="campo-eixo">
+            <label for="eixo_x">Eixo horizontal (X)</label>
+            <select name="eixo_x" id="eixo_x">
+                {% for variavel in variaveis %}
+                    <option value="{{ variavel }}"
+                        {% if variavel == eixo_x %}selected{% endif %}>
+                        {{ metadados[variavel].nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo-eixo">
+            <label for="eixo_y">Eixo vertical (Y)</label>
+            <select name="eixo_y" id="eixo_y">
+                {% for variavel in variaveis %}
+                    <option value="{{ variavel }}"
+                        {% if variavel == eixo_y %}selected{% endif %}>
+                        {{ metadados[variavel].nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="botao-atualizar">
+            Atualizar gráfico
+        </button>
+    </form>
+
+    <div class="grafico-container">
+        {{ dispersao | safe }}
+    </div>
+</section>
+
+<section class="grafico-boxplot" id="boxplot">
+    <h2>Boxplot - Distribuição das variáveis por cluster</h2>
+    <p class="descricao-secao">
+        Compare a distribuição dos valores de cada variável
+        entre os clusters identificados.
+    </p>
+
+    <div class="selecao-boxplot">
+        <h3>Selecione uma variável</h3>
+
+        <div class="botoes-variaveis">
+            {% for chave, meta in metadados.items() %}
+                <a href="{{ url_for(
+                    'proj2.hierarchical',
+                    k=k,
+                    variavel_boxplot=chave,
+                    eixo_x=eixo_x,
+                    eixo_y=eixo_y,
+                    _anchor='boxplot'
+                ) }}"
+                   class="botao-variavel {% if variavel_boxplot == chave %}selecionado{% endif %}">
+                    {{ meta.nome }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grafico-container">
+        {{ boxplot | safe }}
+    </div>
+
+</section>
+
+<section class="grafico-radar" id="radar">
+    <h2>Gráfico de Radar - Perfil dos clusters</h2>
+    <p class="descricao-secao">
+        Compare as características médias dos clusters
+        considerando todas as variáveis analisadas.
+    </p>
+
+    <div class="grafico-container">
+        {{ radar | safe }}
+    </div>
+</section>
+
+<section class="grafico-histograma" id="histograma">
+    <h2>Histograma - Distribuição das variáveis por cluster</h2>
+    <p class="descricao-secao">
+        Analise a frequência dos valores de cada variável
+        e compare suas distribuições entre os clusters.
+    </p>
+
+    <div class="selecao-histograma">
+        <h3>Selecione uma variável</h3>
+
+        <div class="botoes-variaveis">
+            {% for chave, meta in metadados.items() %}
+                <a href="{{ url_for(
+                    'proj2.hierarchical',
+                    k=k,
+                    variavel_histograma=chave,
+                    variavel_boxplot=variavel_boxplot,
+                    eixo_x=eixo_x,
+                    eixo_y=eixo_y,
+                    _anchor='histograma'
+                ) }}"
+                   class="botao-variavel {% if variavel_histograma == chave %}selecionado{% endif %}">
+                    {{ meta.nome }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grafico-container">
+        {{ histograma | safe }}
+    </div>
+</section>
+
+<section class="grafico-evolucao" id="evolucao">
+    <h2>Gráfico de linhas - Evolução dos clusters ao longo da temporada</h2>
+    <p class="descricao-secao">
+        Acompanhe como a frequência das partidas pertencentes a 
+        cada cluster varia ao longo do tempo, agrupados semanalmente.
+    </p>
+
+    <div class="grafico-container">
+        {{ evolucao | safe }}
+    </div>
+</section>
+
+<section class="grafico-quantidade" id="quantidade">
+    <h2>Gráfico de barras - Quantidade de partidas por cluster</h2>
+    <p class="descricao-secao">
+        Compare a quantidade de observações atribuídas
+        a cada cluster pelo algoritmo Hierarchical Clustering.
+    </p>
+
+    <div class="grafico-container">
+        {{ quantidade | safe }}
+    </div>
+</section>
+
+<section class="grafico-comparativo" id="comparacao-k">
+    <h2>Comparação da quantidade de partidas por K</h2>
+
+    <p class="descricao-secao">
+        Compare como as partidas são distribuídas entre
+        os clusters para diferentes valores de K.
+    </p>
+
+    <div class="grafico-container">
+        {{ comparacao_k | safe }}
+    </div>
+</section>
+
+<section class="grafico-comparativo" id="silhouette">
+    <h2>Comparação do Silhouette Score</h2>
+
+    <p class="descricao-secao">
+        Avalie a qualidade da separação dos agrupamentos
+        considerando diferentes valores de K.
+    </p>
+
+    <div class="grafico-container">
+        {{ silhouette | safe }}
+    </div>
+</section>
+
+<section class="config-k-means">
+    <h2>Configuração do agrupamento hierárquico</h2>
+
+    <p class="descricao-secao">
+        O método de Ward forma uma hierarquia de grupos. O valor de K define o corte usado para obter os clusters exibidos.
+    </p>
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Parâmetros utilizados</div>
+        <h3>n_clusters = k</h3>
+        <p>
+            Define a quantidade de grupos mantidos no corte da hierarquia.
+        </p>
+
+        <h3>linkage = "ward"</h3>
+        <p>
+            A cada passo, une os dois grupos cuja fusão provoca o menor aumento da soma de quadrados dentro dos grupos.
+        </p>
+
+        <h3>metric = "euclidean"</h3>
+        <p>
+            Mede a distância entre observações nas sete variáveis padronizadas, como exige o critério de Ward.
+        </p>
+
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Fundamentação teórica</div>
+        <p>
+            Para entender como o critério de Ward escolhe as fusões e como o corte
+            da hierarquia define os grupos, veja a seção de
+            <a href="{{ url_for('proj2.teoria', _anchor='hierarchical') }}">Hierarchical Clustering na página de Teoria</a>.
+        </p>
+    </section>
+</section>
+
+<section>
+    <h2>Seleção de configuração de K e Análise dos perfis por cluster</h2>
+
+    <p class="descricao-secao">
+        Análise dos perfis obtidos em cada configuração na base fornecida.
+    </p>
+
+    <!-- CONFIGURAÇÃO K = 2 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 2
+        </div>
+
+        <p>
+            O corte com dois clusters separa atuações com maior pontuação de atuações com maior presença nos rebotes e bloqueios.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Mais rebotes e bloqueios</h4>
+
+                <p>
+                    O grupo registra a maior média de rebotes e de bloqueios.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>44,88 rebotes</span>
+                    <span>5,30 bloqueios</span>
+                    <span>111,04 pontos</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Maior produção ofensiva</h4>
+
+                <p>
+                    As maiores médias de pontos, assistências e cestas de três aparecem juntas.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>124,34 pontos</span>
+                    <span>30,70 assistências</span>
+                    <span>15,81 cestas de 3</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            K = 2 oferece a maior separação relativa entre as três opções.
+        </p>
+    </section>
+
+    <!-- CONFIGURAÇÃO K = 3 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 3
+        </div>
+
+        <p>
+            O corte com três clusters mantém o perfil ofensivo e distingue dois perfis entre as demais atuações.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Maior produção ofensiva</h4>
+
+                <p>
+                    O grupo reúne as maiores médias de pontos, assistências e cestas de três.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>124,34 pontos</span>
+                    <span>30,70 assistências</span>
+                    <span>15,81 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Destaque em rebotes e bloqueios</h4>
+
+                <p>
+                    O grupo lidera nos rebotes e nos bloqueios, com pontuação intermediária.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>48,25 rebotes</span>
+                    <span>6,06 bloqueios</span>
+                    <span>116,50 pontos</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 2 — Menor produção ofensiva</h4>
+
+                <p>
+                    Os registros apresentam as menores médias de pontos e assistências.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>105,05 pontos</span>
+                    <span>22,50 assistências</span>
+                    <span>11,18 cestas de 3</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            K = 3 permite analisar o destaque em rebotes separadamente do perfil de menor pontuação.
+        </p>
+    </section>
+
+    <!-- CONFIGURAÇÃO K = 4 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 4
+        </div>
+
+        <p>
+            O corte com quatro clusters divide o perfil de maior pontuação e evidencia um grupo com mais faltas.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Mais rebotes e bloqueios</h4>
+
+                <p>
+                    O grupo apresenta as maiores médias de rebotes e bloqueios.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>48,25 rebotes</span>
+                    <span>6,06 bloqueios</span>
+                    <span>116,50 pontos</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Maior produção ofensiva</h4>
+
+                <p>
+                    O grupo apresenta as maiores médias de pontos, assistências e cestas de três.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>128,20 pontos</span>
+                    <span>32,17 assistências</span>
+                    <span>16,38 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 2 — Menor pontuação</h4>
+
+                <p>
+                    O grupo reúne as menores médias de pontos e assistências.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>105,05 pontos</span>
+                    <span>22,50 assistências</span>
+                    <span>11,18 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 3 — Maior média de faltas</h4>
+
+                <p>
+                    O grupo tem a maior média de faltas e a menor média de rebotes.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>21,51 faltas</span>
+                    <span>39,72 rebotes</span>
+                    <span>3,23 bloqueios</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            Os perfis ficam mais específicos e o Silhouette cai para 0,064.
+        </p>
+    </section>
+
+    <!-- RECOMENDAÇÃO -->
+    <section class="explicacao-teste explicacao-recomendacao">
+        <div class="explicacao-teste-titulo">
+            Escolha da configuração de K
+        </div>
+
+        <p>
+            A escolha considera a interpretação dos perfis e a separação medida pelo Silhouette.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>K = 2 — Maior Silhouette Score</h4>
+
+                <p>
+                    Silhouette de 0,122. É a divisão mais geral entre os perfis de ataque e de rebotes.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>K = 3 — Três perfis de desempenho</h4>
+
+                <p>
+                    Silhouette de 0,086. Distingue os perfis de ataque, de rebotes e bloqueios, e de menor produção ofensiva.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>K = 4 — Destaque em faltas</h4>
+
+                <p>
+                    Silhouette de 0,064. Evidencia um grupo com mais faltas por partida, com separação mais fraca.
+                </p>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            <strong>Foi escolhido K = 3 para interpretar os perfis de ataque e de rebotes separadamente. O Silhouette de 0,086 indica que esses grupos ainda se sobrepõem.</strong>
+        </p>
+    </section>
+</section>
+
 {% endblock %}
