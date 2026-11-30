@@ -8,4 +8,462 @@ DBSCAN
 
 <h1>DBSCAN</h1>
 
+<h2>Selecione uma configuração</h2>
+
+<div class="seletor-k">
+    {% for chave, configuracao in configuracoes_dbscan.items() %}
+        <a href="{{ url_for('proj2.dbscan', k=chave) }}"
+           class="botao-k {% if eps == configuracao.eps and min_samples == configuracao.min_samples %}selecionado{% endif %}">
+            Configuração {{ loop.index }}
+        </a>
+    {% endfor %}
+</div>
+
+<section class="categorizacao">
+    <h2>Características dos clusters</h2>
+
+    {% set perfis = categorias | rejectattr('cluster', 'equalto', -1) | list %}
+    <p class="descricao-secao">
+        {% if perfis %}
+            Identificação dos clusters de acordo com as características
+            predominantes nas partidas analisadas. O rótulo −1 representa ruído.
+        {% else %}
+            Todas as atuações receberam o rótulo de ruído nesta configuração.
+        {% endif %}
+    </p>
+
+    <div class="grid-categorias">
+        {% for categoria in perfis %}
+            <div class="card-categoria">
+                <div class="card-cabecalho">
+                    <h4>{{ categoria.nome }}</h4>
+                    <span>Cluster {{ categoria.cluster }}</span>
+                </div>
+
+                <p>{{ categoria.descricao }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="grafico-dispersao" id="dispersao">
+    <h2>Gráfico de dispersão</h2>
+    <p class="descricao-secao">
+        Selecione as variáveis que deseja comparar.
+    </p>
+
+    <form method="GET" 
+          action="{{ url_for('proj2.dbscan', k=k, _anchor='dispersao') }}"
+          class="filtros-grafico"
+    >
+        <input type="hidden" name="eps" value="{{ eps }}">
+        <input type="hidden" name="min_samples" value="{{ min_samples }}">
+
+        <div class="campo-eixo">
+            <label for="eixo_x">Eixo horizontal (X)</label>
+            <select name="eixo_x" id="eixo_x">
+                {% for variavel in variaveis %}
+                    <option value="{{ variavel }}"
+                        {% if variavel == eixo_x %}selected{% endif %}>
+                        {{ metadados[variavel].nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo-eixo">
+            <label for="eixo_y">Eixo vertical (Y)</label>
+            <select name="eixo_y" id="eixo_y">
+                {% for variavel in variaveis %}
+                    <option value="{{ variavel }}"
+                        {% if variavel == eixo_y %}selected{% endif %}>
+                        {{ metadados[variavel].nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="botao-atualizar">
+            Atualizar gráfico
+        </button>
+    </form>
+
+    <div class="grafico-container">
+        {{ dispersao | safe }}
+    </div>
+</section>
+
+<section class="grafico-boxplot" id="boxplot">
+    <h2>Boxplot - Distribuição das variáveis por cluster</h2>
+    <p class="descricao-secao">
+        Compare a distribuição dos valores de cada variável
+        entre os clusters identificados.
+    </p>
+
+    <div class="selecao-boxplot">
+        <h3>Selecione uma variável</h3>
+
+        <div class="botoes-variaveis">
+            {% for chave, meta in metadados.items() %}
+                <a href="{{ url_for(
+                    'proj2.dbscan',
+                    k=k,
+                    eps=eps,
+                    min_samples=min_samples,
+                    variavel_boxplot=chave,
+                    eixo_x=eixo_x,
+                    eixo_y=eixo_y,
+                    _anchor='boxplot'
+                ) }}"
+                   class="botao-variavel {% if variavel_boxplot == chave %}selecionado{% endif %}">
+                    {{ meta.nome }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grafico-container">
+        {{ boxplot | safe }}
+    </div>
+
+</section>
+
+<section class="grafico-radar" id="radar">
+    <h2>Gráfico de Radar - Perfil dos clusters</h2>
+    <p class="descricao-secao">
+        Compare as características médias dos clusters
+        considerando todas as variáveis analisadas.
+    </p>
+
+    <div class="grafico-container">
+        {{ radar | safe }}
+    </div>
+</section>
+
+<section class="grafico-histograma" id="histograma">
+    <h2>Histograma - Distribuição das variáveis por cluster</h2>
+    <p class="descricao-secao">
+        Analise a frequência dos valores de cada variável
+        e compare suas distribuições entre os clusters.
+    </p>
+
+    <div class="selecao-histograma">
+        <h3>Selecione uma variável</h3>
+
+        <div class="botoes-variaveis">
+            {% for chave, meta in metadados.items() %}
+                <a href="{{ url_for(
+                    'proj2.dbscan',
+                    k=k,
+                    eps=eps,
+                    min_samples=min_samples,
+                    variavel_histograma=chave,
+                    variavel_boxplot=variavel_boxplot,
+                    eixo_x=eixo_x,
+                    eixo_y=eixo_y,
+                    _anchor='histograma'
+                ) }}"
+                   class="botao-variavel {% if variavel_histograma == chave %}selecionado{% endif %}">
+                    {{ meta.nome }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grafico-container">
+        {{ histograma | safe }}
+    </div>
+</section>
+
+<section class="grafico-evolucao" id="evolucao">
+    <h2>Gráfico de linhas - Evolução dos clusters ao longo da temporada</h2>
+    <p class="descricao-secao">
+        Acompanhe como a frequência das partidas pertencentes a 
+        cada cluster varia ao longo do tempo, agrupados semanalmente.
+    </p>
+
+    <div class="grafico-container">
+        {{ evolucao | safe }}
+    </div>
+</section>
+
+<section class="grafico-quantidade" id="quantidade">
+    <h2>Gráfico de barras - Quantidade de partidas por cluster</h2>
+    <p class="descricao-secao">
+        Compare a quantidade de observações atribuídas
+        a cada cluster pelo algoritmo DBSCAN.
+    </p>
+
+    <div class="grafico-container">
+        {{ quantidade | safe }}
+    </div>
+</section>
+
+<section class="grafico-comparativo" id="comparacao-k">
+    <h2>Comparação da quantidade de partidas por configuração</h2>
+
+    <p class="descricao-secao">
+        Compare como as partidas são distribuídas entre
+        os clusters para as três configurações predefinidas.
+    </p>
+
+    <div class="grafico-container">
+        {{ comparacao_k | safe }}
+    </div>
+</section>
+
+<section class="grafico-comparativo" id="silhouette">
+    <h2>Comparação do Silhouette Score</h2>
+
+    <p class="descricao-secao">
+        Compare o Silhouette das três configurações predefinidas.
+        O cálculo inclui as observações de ruído como um rótulo.
+    </p>
+
+    <div class="grafico-container">
+        {{ silhouette | safe }}
+    </div>
+</section>
+
+<section class="config-k-means">
+    <h2>Configuração do DBSCAN</h2>
+
+    <p class="descricao-secao">
+        O DBSCAN agrupa regiões densas e atribui o rótulo −1 às observações classificadas como ruído. As três predefinições variam o raio da vizinhança e a quantidade mínima de observações.
+    </p>
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Parâmetros utilizados</div>
+        <h3>eps</h3>
+        <p>
+            Define o raio da vizinhança. As três configurações usam, em ordem, 1,15, 1,35 e 1,60.
+        </p>
+
+        <h3>min_samples</h3>
+        <p>
+            Define o total mínimo de observações na vizinhança, incluindo o próprio ponto. As três configurações usam 4, 5 e 6.
+        </p>
+
+        <h3>metric = "euclidean"</h3>
+        <p>
+            Mede a distância nas sete variáveis padronizadas.
+        </p>
+
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Fundamentação teórica</div>
+        <p>
+            Para entender como a densidade define os grupos e quais observações
+            recebem o rótulo de ruído, veja a seção de
+            <a href="{{ url_for('proj2.teoria', _anchor='dbscan') }}">DBSCAN na página de Teoria</a>.
+        </p>
+    </section>
+</section>
+
+<section>
+    <h2>Seleção de configuração e Análise dos perfis por cluster</h2>
+
+    <p class="descricao-secao">
+        Análise dos perfis obtidos em cada configuração na base fornecida.
+    </p>
+
+    <!-- CONFIGURAÇÃO 1 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — Configuração 1
+        </div>
+
+        <p>
+            Com ε = 1,15 e mínimo de 4 observações, a análise encontra 11 clusters. Dez deles têm de três a sete atuações.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Maior grupo</h4>
+
+                <p>
+                    Reúne 1.518 atuações e concentra a maior parte da base.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>114,29 pontos</span>
+                    <span>43,71 rebotes</span>
+                    <span>26,34 assistências</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Ruído</h4>
+
+                <p>
+                    Reúne 673 atuações classificadas fora das regiões densas.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>117,94 pontos</span>
+                    <span>44,14 rebotes</span>
+                    <span>27,25 assistências</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            O cluster 3 reúne sete atuações e tem as maiores médias de pontos e cestas de três entre os grupos dessa configuração.
+        </p>
+    </section>
+
+    <!-- CONFIGURAÇÃO 2 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — Configuração 2
+        </div>
+
+        <p>
+            Com ε = 1,35 e mínimo de 5 observações, o ajuste encontra quatro clusters. Três deles têm de três a cinco atuações.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Maior grupo</h4>
+
+                <p>
+                    Reúne 1.900 atuações da base, com médias próximas das médias gerais.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>114,84 pontos</span>
+                    <span>43,77 rebotes</span>
+                    <span>26,46 assistências</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 2 — Maior pontuação e mais faltas</h4>
+
+                <p>
+                    Reúne cinco atuações com as maiores médias de pontos, rebotes e faltas entre os grupos.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>136,20 pontos</span>
+                    <span>50,40 rebotes</span>
+                    <span>31,20 faltas</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Ruído</h4>
+
+                <p>
+                    Reúne 326 observações de baixa densidade.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>118,87 pontos</span>
+                    <span>44,17 rebotes</span>
+                    <span>27,87 assistências</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            Os grupos menores ajudam a identificar casos específicos. Suas médias vêm de poucas atuações.
+        </p>
+    </section>
+
+    <!-- CONFIGURAÇÃO 3 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — Configuração 3
+        </div>
+
+        <p>
+            Com ε = 1,60 e mínimo de 6 observações, a maior vizinhança conecta as regiões densas em um só cluster.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Único cluster</h4>
+
+                <p>
+                    Concentra 2.112 atuações numa região densa.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>115,03 pontos</span>
+                    <span>43,68 rebotes</span>
+                    <span>26,55 assistências</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Ruído</h4>
+
+                <p>
+                    Reúne 126 atuações. Nessas observações, as médias de pontos, rebotes e roubos são superiores às do cluster.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>122,60 pontos</span>
+                    <span>46,02 rebotes</span>
+                    <span>10,67 roubos de bola</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            O Silhouette inclui o ruído como segundo rótulo ao lado do único cluster.
+        </p>
+    </section>
+
+    <!-- RECOMENDAÇÃO -->
+    <section class="explicacao-teste explicacao-recomendacao">
+        <div class="explicacao-teste-titulo">
+            Escolha da configuração
+        </div>
+
+        <p>
+            A escolha considera a interpretação dos perfis e a separação medida pelo Silhouette.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Configuração 1 — Mais grupos pequenos</h4>
+
+                <p>
+                    Silhouette de −0,257. Encontra 11 clusters e deixa 673 atuações como ruído.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Configuração 2 — Exploração de perfis atípicos</h4>
+
+                <p>
+                    Silhouette de −0,018. Mantém mais de um cluster e reduz o total de ruído em relação à primeira configuração.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Configuração 3 — Um cluster e ruído</h4>
+
+                <p>
+                    Silhouette de 0,264. É a melhor pontuação pelo Silhouette e permite explorar atuações de baixa densidade.
+                </p>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            <strong>Foi escolhida a configuração 2 para explorar casos atípicos em mais de um grupo. Os grupos menores têm poucas observações. A configuração 3 é adequada quando o objetivo é separar um grupo denso do ruído.</strong>
+        </p>
+    </section>
+</section>
+
 {% endblock %}
