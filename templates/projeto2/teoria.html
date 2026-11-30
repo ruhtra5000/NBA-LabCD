@@ -17,6 +17,14 @@ Teoria
         color: #1E293B;
         border-radius: 0 8px 8px 0;
     }
+
+    .teoria-algoritmo {
+        scroll-margin-top: 80px;
+    }
+
+    .teoria-algoritmo .formula-box {
+        overflow-wrap: anywhere;
+    }
 </style>
 
 <h1>Teoria</h1>
@@ -413,5 +421,255 @@ Teoria
     </section>
 </section>
 
+
+<section class="teoria-algoritmo" id="hierarchical">
+    <h2>Hierarchical Clustering</h2>
+    <p class="descricao-secao">
+        O agrupamento hierárquico aglomerativo começa com cada observação em seu próprio grupo.
+        O algoritmo une dois grupos por vez e forma uma hierarquia. Um corte nessa hierarquia
+        determina quais grupos compõem o resultado para o valor de K escolhido.
+    </p>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Fusões e dendrograma</div>
+        <p>
+            A cada etapa, um critério de ligação avalia as fusões possíveis. Depois que dois grupos
+            são unidos, o grupo resultante passa a participar das próximas fusões. O dendrograma
+            representa essa sequência como uma árvore, com as observações nas folhas e as fusões
+            nos nós. A altura dos nós representa a distância de ligação usada em cada etapa.
+        </p>
+        <p>
+            Um corte mais baixo produz mais grupos. Um corte mais alto reúne grupos em perfis mais gerais.
+            No projeto, selecionamos diretamente a quantidade de grupos desejada com <code>n_clusters</code>.
+        </p>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Critério de Ward</div>
+        <p>
+            Ward escolhe a fusão que menos aumenta a dispersão dentro dos grupos. Para um grupo C,
+            a dispersão W(C) é a soma dos quadrados das distâncias euclidianas das observações ao
+            vetor de médias μ<sub>C</sub>.
+        </p>
+        <div class="formula-box">
+            W(C) = ∑<sub>x ∈ C</sub> ‖x − μ<sub>C</sub>‖²
+        </div>
+        <p>
+            O custo de unir A e B é a diferença entre a dispersão do grupo unido e a dispersão dos
+            dois grupos antes da fusão.
+        </p>
+        <div class="formula-box">
+            Δ(A, B) = W(A ∪ B) − W(A) − W(B)
+            <br>
+            Δ(A, B) = [n<sub>A</sub> n<sub>B</sub> / (n<sub>A</sub> + n<sub>B</sub>)] · ‖μ<sub>A</sub> − μ<sub>B</sub>‖²
+        </div>
+        <p>
+            n<sub>A</sub> e n<sub>B</sub> são as quantidades de observações dos grupos.
+            Assim, o critério leva em conta tanto a distância entre as médias quanto o tamanho dos grupos.
+        </p>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Aplicação no projeto</div>
+        <p>
+            O projeto usa <code>linkage="ward"</code> e distância euclidiana em sete variáveis
+            padronizadas. A padronização coloca estatísticas como pontos, rebotes e bloqueios
+            em uma escala comparável. Os cortes com K = 2, 3 e 4 permitem comparar o nível de
+            detalhe dos perfis e a separação medida pelo Silhouette.
+        </p>
+    </section>
+</section>
+
+<section class="teoria-algoritmo" id="dbscan">
+    <h2>DBSCAN</h2>
+    <p class="descricao-secao">
+        O DBSCAN forma clusters em regiões onde há observações próximas em quantidade suficiente.
+        O número de grupos surge da densidade dos dados, definida pelo tamanho da vizinhança e pela
+        quantidade mínima de observações nessa vizinhança.
+    </p>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Vizinhança e ponto central</div>
+        <p>
+            A vizinhança N<sub>ε</sub>(x) contém todas as observações que estão a uma distância
+            de até ε de x. O próprio x entra na contagem. Quando há pelo menos
+            <code>min_samples</code> observações, x é um ponto central.
+        </p>
+        <div class="formula-box">
+            N<sub>ε</sub>(x) = { y ∣ d(x, y) ≤ ε }
+            <br>
+            x é central quando |N<sub>ε</sub>(x)| ≥ min_samples
+        </div>
+        <p>
+            Neste projeto, d(x, y) é a distância euclidiana calculada com as sete variáveis
+            estatísticas padronizadas.
+        </p>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Formação dos clusters e ruído</div>
+        <p>
+            O algoritmo conecta pontos centrais que são vizinhos. Uma cadeia dessas conexões expande
+            o cluster ao longo de uma região densa. Uma observação com vizinhança abaixo do mínimo
+            pode integrar esse cluster como ponto de borda se estiver na vizinhança de um ponto central.
+        </p>
+        <p>
+            Os pontos que ficam fora dos clusters recebem o rótulo de ruído (−1). Na base da NBA,
+            esse rótulo descreve combinações de estatísticas que ficaram fora das regiões densas
+            encontradas com os parâmetros escolhidos.
+        </p>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Efeito de ε e de min_samples</div>
+        <p>
+            Com o mesmo mínimo de observações, aumentar ε amplia as vizinhanças e pode ligar grupos
+            que antes estavam separados. Com o raio fixo, aumentar <code>min_samples</code> exige
+            vizinhanças mais densas para formar novos pontos centrais.
+        </p>
+        <p>
+            As predefinições do projeto usam ε = 1,15 com mínimo de 4, ε = 1,35 com mínimo de 5
+            e ε = 1,60 com mínimo de 6. O Silhouette exibido inclui o ruído como um rótulo.
+            Para interpretar o índice, compare também quantos clusters se formaram e quantas
+            observações ficaram como ruído.
+        </p>
+    </section>
+</section>
+
+<section class="teoria-algoritmo" id="gmm">
+    <h2>Gaussian Mixture Model (GMM)</h2>
+    <p class="descricao-secao">
+        O GMM descreve os dados como uma mistura de distribuições gaussianas. Cada componente
+        representa um perfil estatístico e pode atribuir uma probabilidade diferente de
+        pertencimento à mesma observação.
+    </p>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Densidade da mistura</div>
+        <p>
+            Cada componente j tem peso π<sub>j</sub>, vetor de médias μ<sub>j</sub> e matriz de
+            covariância Σ<sub>j</sub>. A média indica o centro do componente. A covariância
+            descreve a dispersão e como as variáveis variam em conjunto dentro dele.
+        </p>
+        <div class="formula-box">
+            p(x) = ∑<sub>j = 1</sub><sup>K</sup> π<sub>j</sub> · N(x ∣ μ<sub>j</sub>, Σ<sub>j</sub>)
+            <br>
+            π<sub>j</sub> ≥ 0 e ∑<sub>j</sub> π<sub>j</sub> = 1
+        </div>
+        <p>
+            N representa a densidade gaussiana multivariada. O peso π<sub>j</sub> indica a participação
+            do componente na mistura.
+        </p>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Ajuste por Expectation-Maximization (EM)</div>
+        <h4>1. Etapa de expectativa</h4>
+        <p>
+            Com os parâmetros atuais, calcula-se a probabilidade r<sub>ij</sub> de que a observação
+            x<sub>i</sub> pertença ao componente j. O denominador p(x<sub>i</sub>) soma as contribuições
+            de todos os componentes.
+        </p>
+        <div class="formula-box">
+            r<sub>ij</sub> = π<sub>j</sub> · N(x<sub>i</sub> ∣ μ<sub>j</sub>, Σ<sub>j</sub>) / p(x<sub>i</sub>)
+        </div>
+
+        <h4>2. Etapa de maximização</h4>
+        <p>
+            As probabilidades de pertencimento servem como pesos para atualizar a proporção,
+            a média e a covariância de cada componente. Se n é o número de observações e m<sub>j</sub>
+            a soma dos pesos do componente j, as atualizações da mistura são dadas pelas
+            expressões abaixo.
+        </p>
+        <div class="formula-box">
+            m<sub>j</sub> = ∑<sub>i</sub> r<sub>ij</sub>
+            <br>
+            π<sub>j</sub> = m<sub>j</sub> / n
+            <br>
+            μ<sub>j</sub> = (∑<sub>i</sub> r<sub>ij</sub> x<sub>i</sub>) / m<sub>j</sub>
+            <br>
+            Σ<sub>j</sub> = (1 / m<sub>j</sub>) · ∑<sub>i</sub> r<sub>ij</sub>
+            (x<sub>i</sub> − μ<sub>j</sub>)(x<sub>i</sub> − μ<sub>j</sub>)<sup>T</sup>
+        </div>
+        <p>
+            O EM alterna as duas etapas para aumentar a log-verossimilhança ∑<sub>i</sub> log p(x<sub>i</sub>).
+            A implementação adiciona um pequeno valor à diagonal da covariância para estabilizar
+            o ajuste. Inicializações diferentes podem levar a soluções distintas.
+        </p>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Aplicação no projeto</div>
+        <p>
+            O valor de K define <code>n_components</code>. A configuração <code>covariance_type="full"</code>
+            estima uma matriz de covariância própria para cada componente. O projeto usa cinco
+            inicializações (<code>n_init=5</code>) e a semente 42. Nos gráficos, cada atuação
+            recebe o rótulo do componente com a maior probabilidade de pertencimento.
+        </p>
+    </section>
+</section>
+
+<section class="teoria-algoritmo" id="spectral">
+    <h2>Spectral Clustering</h2>
+    <p class="descricao-secao">
+        O agrupamento espectral parte das conexões entre observações próximas. Um grafo representa
+        essas relações e fornece novas coordenadas para as observações. Os clusters são formados
+        nessa representação.
+    </p>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Grafo de vizinhança e matriz de afinidade</div>
+        <p>
+            Cada atuação é um vértice. A matriz de afinidade A registra o peso A<sub>ij</sub>
+            da conexão entre as observações i e j. No projeto, <code>affinity="nearest_neighbors"</code>
+            constrói essas conexões a partir dos vizinhos das observações nas sete variáveis
+            padronizadas, com <code>n_neighbors=15</code>. As ligações são simetrizadas para
+            que A<sub>ij</sub> = A<sub>ji</sub>.
+        </p>
+        <p>
+            O grau d<sub>i</sub> de um vértice é a soma dos pesos de suas conexões a outros
+            vértices. A matriz de graus D guarda esses valores na diagonal.
+        </p>
+        <div class="formula-box">
+            d<sub>i</sub> = ∑<sub>j ≠ i</sub> A<sub>ij</sub>
+            <br>
+            D = diag(d<sub>1</sub>, d<sub>2</sub>, …, d<sub>n</sub>)
+        </div>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Laplaciano normalizado e autovetores</div>
+        <p>
+            O laplaciano normalizado combina os pesos das conexões com os graus dos vértices.
+            Na expressão abaixo, I é a matriz identidade e A considera apenas as ligações
+            entre vértices distintos. A decomposição espectral encontra vetores v com
+            autovalores correspondentes λ.
+        </p>
+        <div class="formula-box">
+            L<sub>sim</sub> = I − D<sup>−1/2</sup> A D<sup>−1/2</sup>
+            <br>
+            L<sub>sim</sub> v = λv
+        </div>
+        <p>
+            Os autovetores associados aos menores autovalores ajudam a representar as regiões
+            bem conectadas do grafo. Suas coordenadas permitem que duas atuações fiquem próximas
+            na representação espectral por participarem da mesma região da rede de vizinhanças.
+        </p>
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Escolha dos grupos no projeto</div>
+        <p>
+            Com <code>assign_labels="kmeans"</code>, o projeto aplica K-Means às coordenadas
+            espectrais para atribuir os rótulos finais. K define a quantidade de grupos e
+            <code>random_state=42</code> controla a aleatoriedade da atribuição.
+        </p>
+        <p>
+            O número de vizinhos afeta a estrutura do grafo. Uma vizinhança pequena pode fragmentá-lo.
+            Uma vizinhança grande pode conectar regiões com perfis distintos. No projeto, a comparação
+            entre K = 2, 3 e 4 usa a mesma configuração de vizinhança.
+        </p>
+    </section>
+</section>
 
 {% endblock %}
