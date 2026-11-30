@@ -1,11 +1,496 @@
 {% extends "base.html" %}
 
 {% block title %}
-Gaussian Mixture Model
+Gaussian Mixture Model (GMM)
 {% endblock %}
 
 {% block content %}
 
 <h1>Gaussian Mixture Model (GMM)</h1>
+
+<h2>Selecione a quantidade K de clusters</h2>
+
+<div class="seletor-k">
+    <a href="{{ url_for('proj2.gmm', k=2) }}"
+       class="botao-k {% if k == 2 %}selecionado{% endif %}">
+        K = 2
+    </a>
+    <a href="{{ url_for('proj2.gmm', k=3) }}"
+       class="botao-k {% if k == 3 %}selecionado{% endif %}">
+        K = 3
+    </a>
+    <a href="{{ url_for('proj2.gmm', k=4) }}"
+       class="botao-k {% if k == 4 %}selecionado{% endif %}">
+        K = 4
+    </a>
+</div>
+
+<section class="categorizacao">
+    <h2>Características dos clusters</h2>
+
+    <p class="descricao-secao">
+        Identificação dos clusters de acordo com as características
+        predominantes nas partidas analisadas.
+    </p>
+
+    <div class="grid-categorias">
+        {% for categoria in categorias %}
+            <div class="card-categoria">
+                <div class="card-cabecalho">
+                    <h4>{{ categoria.nome }}</h4>
+                    <span>Cluster {{ categoria.cluster }}</span>
+                </div>
+
+                <p>{{ categoria.descricao }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="grafico-dispersao" id="dispersao">
+    <h2>Gráfico de dispersão</h2>
+    <p class="descricao-secao">
+        Selecione as variáveis que deseja comparar.
+    </p>
+
+    <form method="GET" 
+          action="{{ url_for('proj2.gmm', k=k, _anchor='dispersao') }}"
+          class="filtros-grafico"
+    >
+        <div class="campo-eixo">
+            <label for="eixo_x">Eixo horizontal (X)</label>
+            <select name="eixo_x" id="eixo_x">
+                {% for variavel in variaveis %}
+                    <option value="{{ variavel }}"
+                        {% if variavel == eixo_x %}selected{% endif %}>
+                        {{ metadados[variavel].nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo-eixo">
+            <label for="eixo_y">Eixo vertical (Y)</label>
+            <select name="eixo_y" id="eixo_y">
+                {% for variavel in variaveis %}
+                    <option value="{{ variavel }}"
+                        {% if variavel == eixo_y %}selected{% endif %}>
+                        {{ metadados[variavel].nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="botao-atualizar">
+            Atualizar gráfico
+        </button>
+    </form>
+
+    <div class="grafico-container">
+        {{ dispersao | safe }}
+    </div>
+</section>
+
+<section class="grafico-boxplot" id="boxplot">
+    <h2>Boxplot - Distribuição das variáveis por cluster</h2>
+    <p class="descricao-secao">
+        Compare a distribuição dos valores de cada variável
+        entre os clusters identificados.
+    </p>
+
+    <div class="selecao-boxplot">
+        <h3>Selecione uma variável</h3>
+
+        <div class="botoes-variaveis">
+            {% for chave, meta in metadados.items() %}
+                <a href="{{ url_for(
+                    'proj2.gmm',
+                    k=k,
+                    variavel_boxplot=chave,
+                    eixo_x=eixo_x,
+                    eixo_y=eixo_y,
+                    _anchor='boxplot'
+                ) }}"
+                   class="botao-variavel {% if variavel_boxplot == chave %}selecionado{% endif %}">
+                    {{ meta.nome }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grafico-container">
+        {{ boxplot | safe }}
+    </div>
+
+</section>
+
+<section class="grafico-radar" id="radar">
+    <h2>Gráfico de Radar - Perfil dos clusters</h2>
+    <p class="descricao-secao">
+        Compare as características médias dos clusters
+        considerando todas as variáveis analisadas.
+    </p>
+
+    <div class="grafico-container">
+        {{ radar | safe }}
+    </div>
+</section>
+
+<section class="grafico-histograma" id="histograma">
+    <h2>Histograma - Distribuição das variáveis por cluster</h2>
+    <p class="descricao-secao">
+        Analise a frequência dos valores de cada variável
+        e compare suas distribuições entre os clusters.
+    </p>
+
+    <div class="selecao-histograma">
+        <h3>Selecione uma variável</h3>
+
+        <div class="botoes-variaveis">
+            {% for chave, meta in metadados.items() %}
+                <a href="{{ url_for(
+                    'proj2.gmm',
+                    k=k,
+                    variavel_histograma=chave,
+                    variavel_boxplot=variavel_boxplot,
+                    eixo_x=eixo_x,
+                    eixo_y=eixo_y,
+                    _anchor='histograma'
+                ) }}"
+                   class="botao-variavel {% if variavel_histograma == chave %}selecionado{% endif %}">
+                    {{ meta.nome }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grafico-container">
+        {{ histograma | safe }}
+    </div>
+</section>
+
+<section class="grafico-evolucao" id="evolucao">
+    <h2>Gráfico de linhas - Evolução dos clusters ao longo da temporada</h2>
+    <p class="descricao-secao">
+        Acompanhe como a frequência das partidas pertencentes a 
+        cada cluster varia ao longo do tempo, agrupados semanalmente.
+    </p>
+
+    <div class="grafico-container">
+        {{ evolucao | safe }}
+    </div>
+</section>
+
+<section class="grafico-quantidade" id="quantidade">
+    <h2>Gráfico de barras - Quantidade de partidas por cluster</h2>
+    <p class="descricao-secao">
+        Compare a quantidade de observações atribuídas
+        a cada cluster pelo algoritmo Gaussian Mixture Model (GMM).
+    </p>
+
+    <div class="grafico-container">
+        {{ quantidade | safe }}
+    </div>
+</section>
+
+<section class="grafico-comparativo" id="comparacao-k">
+    <h2>Comparação da quantidade de partidas por K</h2>
+
+    <p class="descricao-secao">
+        Compare como as partidas são distribuídas entre
+        os clusters para diferentes valores de K.
+    </p>
+
+    <div class="grafico-container">
+        {{ comparacao_k | safe }}
+    </div>
+</section>
+
+<section class="grafico-comparativo" id="silhouette">
+    <h2>Comparação do Silhouette Score</h2>
+
+    <p class="descricao-secao">
+        Avalie a qualidade da separação dos agrupamentos
+        considerando diferentes valores de K.
+    </p>
+
+    <div class="grafico-container">
+        {{ silhouette | safe }}
+    </div>
+</section>
+
+<section class="config-k-means">
+    <h2>Configuração do GMM</h2>
+
+    <p class="descricao-secao">
+        O GMM representa a base como uma mistura de distribuições gaussianas. O valor de K determina quantos componentes serão ajustados.
+    </p>
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Parâmetros utilizados</div>
+        <h3>n_components = k</h3>
+        <p>
+            Define a quantidade de componentes na mistura.
+        </p>
+
+        <h3>covariance_type = "full"</h3>
+        <p>
+            Estima uma matriz de covariância para cada componente e permite capturar relações entre as variáveis.
+        </p>
+
+        <h3>n_init = 5</h3>
+        <p>
+            Compara cinco inicializações e mantém o ajuste com maior verossimilhança.
+        </p>
+
+        <h3>random_state = 42</h3>
+        <p>
+            Fixa a semente usada nas inicializações do modelo.
+        </p>
+
+    </section>
+
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">Fundamentação teórica</div>
+        <p>
+            Para entender a mistura de gaussianas, as probabilidades de pertencimento
+            e o ajuste por EM, veja a seção de
+            <a href="{{ url_for('proj2.teoria', _anchor='gmm') }}">Gaussian Mixture Model na página de Teoria</a>.
+        </p>
+    </section>
+</section>
+
+<section>
+    <h2>Seleção de configuração de K e Análise dos perfis por cluster</h2>
+
+    <p class="descricao-secao">
+        Análise dos perfis obtidos em cada configuração na base fornecida.
+    </p>
+
+    <!-- CONFIGURAÇÃO K = 2 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 2
+        </div>
+
+        <p>
+            Os dois componentes distinguem principalmente atuações com maior e menor produção ofensiva.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Maior produção ofensiva</h4>
+
+                <p>
+                    O grupo tem as maiores médias de pontos, assistências e cestas de três.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>126,38 pontos</span>
+                    <span>30,87 assistências</span>
+                    <span>15,29 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Menor produção ofensiva</h4>
+
+                <p>
+                    O grupo reúne atuações com as menores médias ofensivas.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>107,62 pontos</span>
+                    <span>23,67 assistências</span>
+                    <span>11,85 cestas de 3</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            K = 2 tem o maior Silhouette deste método e evidencia uma diferença de 18,75 pontos entre as médias.
+        </p>
+    </section>
+
+    <!-- CONFIGURAÇÃO K = 3 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 3
+        </div>
+
+        <p>
+            Com três componentes, o modelo distingue um perfil de rebotes e bloqueios do grupo de maior pontuação.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Maior produção ofensiva</h4>
+
+                <p>
+                    O grupo lidera em pontos, assistências e cestas de três.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>128,16 pontos</span>
+                    <span>31,96 assistências</span>
+                    <span>15,71 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Destaque em rebotes e bloqueios</h4>
+
+                <p>
+                    O grupo tem as maiores médias nessas duas variáveis e a menor pontuação média.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>46,15 rebotes</span>
+                    <span>6,30 bloqueios</span>
+                    <span>107,92 pontos</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 2 — Pontuação intermediária</h4>
+
+                <p>
+                    A pontuação fica entre as dos demais grupos. A média de bloqueios é a menor.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>113,30 pontos</span>
+                    <span>26,27 assistências</span>
+                    <span>3,16 bloqueios</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            K = 3 torna visível um perfil de rebotes e bloqueios com menor pontuação.
+        </p>
+    </section>
+
+    <!-- CONFIGURAÇÃO K = 4 -->
+    <section class="explicacao-teste">
+        <div class="explicacao-teste-titulo">
+            Análise dos perfis — K = 4
+        </div>
+
+        <p>
+            Com quatro componentes, o modelo destaca um perfil com mais faltas e distingue melhor os níveis de ataque.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>Cluster 0 — Pontuação intermediária</h4>
+
+                <p>
+                    O grupo combina pontuação intermediária e uma média de cestas de três abaixo apenas da do grupo de maior pontuação.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>115,72 pontos</span>
+                    <span>27,62 assistências</span>
+                    <span>14,20 cestas de 3</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 1 — Destaque em bloqueios</h4>
+
+                <p>
+                    O grupo tem a maior média de bloqueios e a menor pontuação média.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>6,27 bloqueios</span>
+                    <span>105,15 pontos</span>
+                    <span>21,85 assistências</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 2 — Maior média de faltas</h4>
+
+                <p>
+                    O grupo registra a maior incidência de faltas e a menor média de rebotes.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>21,41 faltas</span>
+                    <span>39,04 rebotes</span>
+                    <span>113,13 pontos</span>
+                </div>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>Cluster 3 — Maior produção ofensiva</h4>
+
+                <p>
+                    O grupo reúne as maiores médias de pontos, assistências e cestas de três.
+                </p>
+
+                <div class="indicadores-cluster">
+                    <span>128,62 pontos</span>
+                    <span>31,74 assistências</span>
+                    <span>16,13 cestas de 3</span>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            K = 4 tem o menor Silhouette entre as três opções.
+        </p>
+    </section>
+
+    <!-- RECOMENDAÇÃO -->
+    <section class="explicacao-teste explicacao-recomendacao">
+        <div class="explicacao-teste-titulo">
+            Escolha da configuração de K
+        </div>
+
+        <p>
+            A escolha considera a interpretação dos perfis e a separação medida pelo Silhouette.
+        </p>
+
+        <div class="subcards-clusters">
+
+            <div class="subcard-cluster">
+                <h4>K = 2 — Maior Silhouette Score</h4>
+
+                <p>
+                    Silhouette de 0,170. Distingue dois níveis de produção ofensiva.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>K = 3 — Perfis de ataque e rebotes</h4>
+
+                <p>
+                    Silhouette de 0,109. Identifica um componente com destaque em rebotes e bloqueios.
+                </p>
+            </div>
+
+            <div class="subcard-cluster">
+                <h4>K = 4 — Destaque em faltas</h4>
+
+                <p>
+                    Silhouette de 0,085. Amplia o detalhamento dos componentes e reduz a separação medida pelo Silhouette.
+                </p>
+            </div>
+
+        </div>
+
+        <p class="observacao-cluster">
+            <strong>Foi escolhido K = 3 para interpretar o perfil de rebotes e bloqueios junto aos padrões ofensivos. K = 2 tem a melhor separação relativa.</strong>
+        </p>
+    </section>
+</section>
 
 {% endblock %}
