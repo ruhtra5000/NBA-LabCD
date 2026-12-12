@@ -6,6 +6,7 @@ from analises.tratamento import (
 )
 from rotas.projeto1 import proj1_bp
 from rotas.projeto2 import proj2_bp
+from rotas.projeto3 import proj3_bp
 
 
 # INICIALIZAÇÕES
@@ -39,6 +40,7 @@ def inicio():
 # Carregamento de blueprints (diretório "rotas")
 app.register_blueprint(proj1_bp)
 app.register_blueprint(proj2_bp)
+app.register_blueprint(proj3_bp)
 
 if __name__ == "__main__":
     app.run(debug=True)
