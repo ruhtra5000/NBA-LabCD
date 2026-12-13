@@ -73,22 +73,72 @@
     </style>
 
     <header class="cabecalho-analises">
-        <h1>Escolha de variáveis e variáveis independentes</h1>
+        <h1>Seleção de Features</h1>
         <p>
-            teste
+            Explore diferentes métodos estatísticos e algoritmos de aprendizado de máquina
+            para analisar a relação entre as variáveis e identificar aquelas que possuem
+            maior relevância para a análise dos dados.
         </p>
     </header>
 
 
     <section class="grid-analises">
 
-        <a href="{{ url_for('proj2.kmeans', k=3) }}" class="card-analise">
-            <h2>Teste</h2>
+        <a href="{{ url_for('proj3.pearson') }}" class="card-analise">
+            <h2>Correlação de Pearson</h2>
             <p>
-                teste
+                Avalia a intensidade e a direção da relação linear entre duas variáveis numéricas.
             </p>
-            <span class="card-link">Ver agrupamentos →</span>
-        </a> 
+            <span class="card-link">Ver análise →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.spearman') }}" class="card-analise">
+            <h2>Correlação de Spearman</h2>
+            <p>
+                Mede a intensidade e a direção da relação monotônica entre duas variáveis.
+            </p>
+            <span class="card-link">Ver análise →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.significancia') }}" class="card-analise">
+            <h2>Teste de significância estatística</h2>
+            <p>
+                Avalia a significância estatística das relações observadas por meio do p-value.
+            </p>
+            <span class="card-link">Ver análise →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.vif') }}" class="card-analise">
+            <h2>Fator de inflação da variância (VIF)</h2>
+            <p>
+                Identifica problemas de multicolinearidade entre variáveis independentes.
+            </p>
+            <span class="card-link">Ver análise →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.mutual_information') }}" class="card-analise">
+            <h2>Informatação Mútua</h2>
+            <p>
+                Mede a quantidade de informação compartilhada entre variáveis, identificando relações lineares e não lineares.
+            </p>
+            <span class="card-link">Ver análise →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.random_forest') }}" class="card-analise">
+            <h2>Random Forest Feature Importance</h2>
+            <p>
+                Identifica quais variáveis possuem maior importância nas previsões de um modelo.
+            </p>
+            <span class="card-link">Ver análise →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.lasso') }}" class="card-analise">
+            <h2>Regressão LASSO</h2>
+            <p>
+                Utiliza regularização para reduzir coeficientes e selecionar variáveis relevantes.
+            </p>
+            <span class="card-link">Ver análise →</span>
+        </a>
 
     </section>
 

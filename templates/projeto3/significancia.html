@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}
+Teste de significância estatística
+{% endblock %}
+
+{% block content %}
+
+<h1>Teste de significância estatística</h1>
+
+<h2>Selecione uma configuração</h2>
+
+<form method="GET" 
+      action="{{ url_for('proj3.significancia') }}" 
+      class="filtros-grafico"
+>
+    <div class="campo-eixo">
+        <label for="time">Selecione o time:</label>
+
+        <select name="time" id="time" required>
+            {% for time in times %}
+                <option value="{{ time }}"
+                    {% if time == time_selecionado %}selected{% endif %}>
+                    {{ time }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="campo-eixo">
+        <label for="variavel">Selecione a variável alvo:</label>
+
+        <select name="variavel" id="variavel" required>
+            {% for variavel in variaveis %}
+                <option value="{{ variavel }}"
+                    {% if variavel == variavel_selecionada %}selected{% endif %}>
+                    {{ variavel }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit" class="botao-atualizar">
+        Selecionar configuração
+    </button>
+</form>
+
+{% endblock %}
