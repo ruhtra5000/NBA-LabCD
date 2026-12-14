@@ -98,6 +98,16 @@ tbody tr:hover {
     border-radius: 0;
 }
 
+.secao-top td {
+    background-color: #eef2f8;
+    color: #263b5e;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px 16px;
+}
+
 /* NAVBAR */
 .navbar {
     position: fixed;
@@ -257,11 +267,10 @@ tbody tr:hover {
     margin-top: 0;
 }
 
-.explicacao-teste p {
+.explicacao-teste p, .explicacao-teste li {
     color: #475569;
     font-size: 14px;
     line-height: 1.8;
-
     margin-bottom: 14px;
 }
 
@@ -269,6 +278,16 @@ tbody tr:hover {
     margin-bottom: 0;
 }
 
+.formula-box {
+    background-color: #F8FAFC;
+    border-left: 4px solid #4F46E5;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-family: monospace;
+    font-size: 14px;
+    color: #1E293B;
+    border-radius: 0 8px 8px 0;
+}
 
 .subcards-clusters {
     display: grid;
