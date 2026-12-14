@@ -1,5 +1,8 @@
 from flask import Blueprint, render_template, request
 from analises.tratamento import df
+from escolha_variaveis.pearson import calcularPearson
+from escolha_variaveis.spearman import calcularSpearman
+from escolha_variaveis.significancia import calcularSignificancia
 
 proj3_bp = Blueprint("proj3", __name__)
 
@@ -23,6 +26,7 @@ def obterVariaveis():
 
     return variaveis
 
+
 # ROTAS
 @proj3_bp.route("/proj3")
 def projeto3():
@@ -36,12 +40,23 @@ def pearson():
     time_selecionado = request.args.get("time", times[0])
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
+    resultados = None
+
+    if time_selecionado in times and variavel_selecionada in variaveis:
+        resultados = calcularPearson(
+            df,
+            time_selecionado,
+            variavel_selecionada,
+            variaveis
+        )
+
     return render_template(
         "projeto3/pearson.html",
         times=times,
         variaveis=variaveis,
         time_selecionado=time_selecionado,
-        variavel_selecionada=variavel_selecionada
+        variavel_selecionada=variavel_selecionada,
+        resultados=resultados
     )
 
 @proj3_bp.route("/spearman")
@@ -52,12 +67,23 @@ def spearman():
     time_selecionado = request.args.get("time", times[0])
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
+    resultados = None
+    
+    if time_selecionado in times and variavel_selecionada in variaveis:
+        resultados = calcularSpearman(
+            df,
+            time_selecionado,
+            variavel_selecionada,
+            variaveis
+        )
+
     return render_template(
         "projeto3/spearman.html",
         times=times,
         variaveis=variaveis,
         time_selecionado=time_selecionado,
-        variavel_selecionada=variavel_selecionada
+        variavel_selecionada=variavel_selecionada,
+        resultados=resultados
     )
 
 @proj3_bp.route("/significancia")
@@ -68,12 +94,23 @@ def significancia():
     time_selecionado = request.args.get("time", times[0])
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
+    resultados = None
+
+    if time_selecionado in times and variavel_selecionada in variaveis:
+        resultados = calcularSignificancia(
+            df, 
+            time_selecionado, 
+            variavel_selecionada, 
+            variaveis
+        )
+
     return render_template(
         "projeto3/significancia.html",
         times=times,
         variaveis=variaveis,
         time_selecionado=time_selecionado,
-        variavel_selecionada=variavel_selecionada
+        variavel_selecionada=variavel_selecionada,
+        resultados=resultados
     )
 
 @proj3_bp.route("/vif")

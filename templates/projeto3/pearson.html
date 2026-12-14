@@ -6,6 +6,12 @@ Correlação de Pearson
 
 {% block content %}
 
+<style>
+.spacer {
+    margin-top: 20px;
+}
+</style>
+
 <h1>Correlação de Pearson</h1>
 
 <h2>Selecione uma configuração</h2>
@@ -44,6 +50,134 @@ Correlação de Pearson
         Selecionar configuração
     </button>
 </form>
+
+
+{% if resultados is not none %}
+<div class="tabela-container">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Variável</th>
+                <th>Correlação</th>
+                <th>Interpretação</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for variavel, valor in resultados.items() %}
+                {% if loop.index == 1 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 3</td>
+                    </tr>
+                {% elif loop.index == 4 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 5</td>
+                    </tr>
+                {% elif loop.index == 6 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 10</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ variavel }}</td>
+                    <td>{{ "%.4f"|format(valor) }}</td>
+                    <td>{{ valor | interpretar_correlacao }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="spacer"></div>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Informações Adicionais - Correlação de Pearson
+    </div>
+
+    <h3>Fundamentos Matemáticos</h3>
+    <p>
+        O coeficiente de correlação de Pearson (r) mede a intensidade e a
+        direção da relação linear entre duas variáveis numéricas. Seu valor
+        varia entre -1 e +1, sendo calculado pela seguinte expressão:
+    </p>
+
+    <div class="formula-box">
+        r = Σ[(xᵢ - x̄)(yᵢ - ȳ)] /
+        √[Σ(xᵢ - x̄)² · Σ(yᵢ - ȳ)²]
+    </div>
+
+    <p>
+        Na implementação, utiliza-se o método
+        <code>pandas.DataFrame.corr(method='pearson')</code>,
+        que calcula a correlação entre as variáveis numéricas.
+    </p>
+
+    <h3>Critérios de Avaliação</h3>
+    <p>
+        A avaliação considera os seguintes critérios:
+    </p>
+    <ul>
+        <li>
+            <b>Coeficiente de correlação (r):</b>
+            indica a direção e a intensidade da relação linear entre
+            a variável-alvo e cada variável independente.
+        </li>
+        <li>
+            <b>Valor absoluto (|r|):</b>
+            representa a intensidade da correlação, desconsiderando
+            se ela é positiva ou negativa.
+        </li>
+        <li>
+            <b>Variáveis válidas:</b>
+            são consideradas apenas variáveis numéricas com
+            coeficiente de correlação definido.
+        </li>
+        <li>
+            <b>Exclusão da variável-alvo:</b>
+            a própria variável utilizada como alvo não participa
+            do ranqueamento.
+        </li>
+    </ul>
+
+    <h3>Critérios de Ranqueamento</h3>
+    <p>
+        As variáveis independentes são ordenadas de forma decrescente
+        pelo valor absoluto do coeficiente de Pearson (|r|).
+        Dessa forma, as variáveis com maior intensidade de correlação
+        aparecem primeiro, independentemente da direção da relação.
+    </p>
+
+    <ul>
+        <li><b>TOP 1:</b> variável com o maior valor absoluto de r.</li>
+        <li><b>TOP 3:</b> três variáveis com os maiores valores absolutos de r.</li>
+        <li><b>TOP 5:</b> cinco variáveis com os maiores valores absolutos de r.</li>
+        <li><b>TOP 10:</b> dez variáveis com os maiores valores absolutos de r.</li>
+    </ul>
+
+    <h3>Interpretação de Intensidade</h3>
+    <p>
+        A intensidade da correlação é interpretada com base no valor
+        absoluto do coeficiente, seguindo faixas de referência meramente didáticas:
+    </p>
+
+    <ul>
+        <li><b>0,00 a 0,19:</b> correlação muito fraca.</li>
+        <li><b>0,20 a 0,39:</b> correlação fraca.</li>
+        <li><b>0,40 a 0,59:</b> correlação moderada.</li>
+        <li><b>0,60 a 0,79:</b> correlação forte.</li>
+        <li><b>0,80 a 1,00:</b> correlação muito forte.</li>
+    </ul>
+
+    <p>
+        O sinal do coeficiente também deve ser considerado na interpretação:
+        valores positivos indicam uma relação direta entre as variáveis,
+        enquanto valores negativos indicam uma relação inversa.
+    </p>
+</section>
 
 
 {% endblock %}

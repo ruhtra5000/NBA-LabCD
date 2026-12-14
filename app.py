@@ -1,9 +1,9 @@
 from math import isfinite
 
 from flask import Flask, render_template, request
-from analises.tratamento import (
-    analisarValoresEspeciais, excluirColunasPrevisao, df
-)
+from analises.tratamento import analisarValoresEspeciais, excluirColunasPrevisao, df
+from escolha_variaveis.pearson import interpretarCorrelacao
+
 from rotas.projeto1 import proj1_bp
 from rotas.projeto2 import proj2_bp
 from rotas.projeto3 import proj3_bp
@@ -25,6 +25,10 @@ def formatarNumero(valor):
         return f"{float(valor):.2f}" if isfinite(float(valor)) else "Não definido"
     except (ValueError, TypeError):
         return "Não definido"
+
+@app.template_filter("interpretar_correlacao")
+def filtroInterpretarCorrelacao(valor):
+    return interpretarCorrelacao(valor)
 
 
 # ROTAS
