@@ -6,6 +6,12 @@ Teste de significância estatística
 
 {% block content %}
 
+<style>
+.spacer {
+    margin-top: 20px;
+}
+</style>
+
 <h1>Teste de significância estatística</h1>
 
 <h2>Selecione uma configuração</h2>
@@ -44,5 +50,176 @@ Teste de significância estatística
         Selecionar configuração
     </button>
 </form>
+
+{% if resultados is not none %}
+<div class="tabela-container">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Variável</th>
+                <th>Correlação (r)</th>
+                <th>P-valor</th>
+                <th>Resultado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for _, linha in resultados.iterrows() %}
+                {% if loop.index == 1 %}
+                    <tr class="secao-top">
+                        <td colspan="5">TOP 3</td>
+                    </tr>
+                {% elif loop.index == 4 %}
+                    <tr class="secao-top">
+                        <td colspan="5">TOP 5</td>
+                    </tr>
+                {% elif loop.index == 6 %}
+                    <tr class="secao-top">
+                        <td colspan="5">TOP 10</td>
+                    </tr>
+                {% endif %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ linha.variavel }}</td>
+                <td>{{ "%.4f"|format(linha.correlacao) }}</td>
+                <td>{{ "%.6f"|format(linha.p_valor) }}</td>
+                <td>
+                    {% if linha.significativa %}
+                        <span class="status-significativo">
+                            Significativa
+                        </span>
+                    {% else %}
+                        <span class="status-nao-significativo">
+                            Não significativa
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="spacer"></div>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Informações Adicionais - Teste de Significância Estatística
+    </div>
+
+    <h3>Fundamentos Matemáticos</h3>
+    <p>
+        O teste de significância estatística da correlação de Pearson
+        verifica se existe evidência estatística de uma relação linear
+        entre a variável-alvo e cada variável independente.
+        Para isso, são formuladas duas hipóteses:
+    </p>
+
+    <div class="formula-box">
+        H₀: ρ = 0
+        <br>
+        H₁: ρ ≠ 0
+    </div>
+
+    <p>
+        A hipótese nula (H₀) considera que não existe correlação linear
+        na população, enquanto a hipótese alternativa (H₁) considera
+        que existe uma correlação linear diferente de zero.
+    </p>
+
+    <p>
+        O teste utiliza o coeficiente de correlação de Pearson (r)
+        e calcula o p-valor associado à hipótese nula. Sua implementação
+        utiliza a função <code>scipy.stats.pearsonr()</code>.
+    </p>
+
+    <h3>Critérios de Avaliação</h3>
+    <p>
+        A avaliação considera os seguintes critérios:
+    </p>
+
+    <ul>
+        <li>
+            <b>P-valor:</b>
+            representa a probabilidade de observar um resultado tão
+            extremo quanto o obtido, ou mais extremo, supondo que
+            a hipótese nula seja verdadeira.
+        </li>
+        <li>
+            <b>Nível de significância (α):</b>
+            estabelece o limite utilizado para decidir se a hipótese
+            nula será rejeitada. Neste projeto, adota-se α = 0,05.
+        </li>
+        <li>
+            <b>Coeficiente de correlação (r):</b>
+            apresenta a direção e a intensidade da relação linear
+            entre as variáveis, servindo como informação complementar.
+        </li>
+        <li>
+            <b>Variáveis válidas:</b>
+            são consideradas apenas variáveis numéricas com
+            observações suficientes e coeficientes definidos.
+        </li>
+        <li>
+            <b>Exclusão da variável-alvo:</b>
+            a própria variável utilizada como alvo não participa
+            do teste.
+        </li>
+    </ul>
+
+    <h3>Critérios de Ranqueamento</h3>
+    <p>
+        As variáveis independentes são ordenadas de forma crescente
+        pelo p-valor, ou seja, aquelas que apresentam os menores
+        p-valores aparecem primeiro no ranking.
+    </p>
+
+    <ul>
+        <li>
+            <b>TOP 1:</b>
+            variável com o menor p-valor.
+        </li>
+        <li>
+            <b>TOP 3:</b>
+            três variáveis com os menores p-valores.
+        </li>
+        <li>
+            <b>TOP 5:</b>
+            cinco variáveis com os menores p-valores.
+        </li>
+        <li>
+            <b>TOP 10:</b>
+            dez variáveis com os menores p-valores.
+        </li>
+    </ul>
+
+    <h3>Interpretação de Significância</h3>
+    <p>
+        A interpretação dos resultados é realizada comparando o
+        p-valor obtido com o nível de significância adotado (α = 0,05):
+    </p>
+
+    <ul>
+        <li>
+            <b>p-valor menor que 0,05:</b>
+            resultado estatisticamente significativo. Rejeita-se
+            a hipótese nula (H₀).
+        </li>
+        <li>
+            <b>p-valor maior ou igual a 0,05:</b>
+            resultado não estatisticamente significativo.
+            Não se rejeita a hipótese nula (H₀).
+        </li>
+    </ul>
+
+    <p>
+        Um resultado estatisticamente significativo indica evidência
+        de uma correlação linear diferente de zero, mas não representa,
+        necessariamente, uma correlação forte ou uma relação de causalidade.
+    </p>
+</section>
+
 
 {% endblock %}
