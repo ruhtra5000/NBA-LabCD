@@ -6,6 +6,12 @@ Random Forest Feature Importance
 
 {% block content %}
 
+<style>
+.spacer {
+    margin-top: 20px;
+}
+</style>
+
 <h1>Random Forest Feature Importance</h1>
 
 <h2>Selecione uma configuração</h2>
@@ -44,5 +50,122 @@ Random Forest Feature Importance
         Selecionar configuração
     </button>
 </form>
+
+{% if resultados is not none %}
+<div class="tabela-container">
+    <table class="tabela-ranking">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Variável</th>
+                <th>Importância</th>
+                <th>Interpretação</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for variavel, linha in resultados.iterrows() %}
+                {% if loop.index == 1 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 3</td>
+                    </tr>
+                {% elif loop.index == 4 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 5</td>
+                    </tr>
+                {% elif loop.index == 6 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 10</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ variavel }}</td>
+                    <td>{{ "%.4f"|format(linha.importancia) }}</td>
+                    <td>
+                        {% if linha.importancia == 0 %}
+                            Importância nula
+                        {% elif linha.acima_media %}
+                            Acima da média
+                        {% else %}
+                            Na média ou abaixo
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">Dados insuficientes para calcular o ranking.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="spacer"></div>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Informações Adicionais - Random Forest Feature Importance
+    </div>
+
+    <h3>Fundamentos Matemáticos</h3>
+    <p>
+        Uma floresta aleatória reúne árvores de decisão treinadas com
+        amostras de partidas. A importância de uma variável deriva das
+        reduções de impureza nas divisões em que ela é usada, ponderadas pela
+        proporção de observações que chega a cada nó.
+    </p>
+
+    <div class="formula-box">
+        Δ(t) = I(t) − (n<sub>e</sub> / n<sub>t</sub>) · I(e) − (n<sub>d</sub> / n<sub>t</sub>) · I(d)
+    </div>
+
+    <p>
+        Na fórmula, I(t) é a impureza do nó pai. I(e) e I(d) são as impurezas
+        dos nós filhos, que têm n<sub>e</sub> e n<sub>d</sub> observações.
+        O <code>RandomForestRegressor</code> usa erro quadrático para alvos
+        quantitativos. Para vitória ou derrota, o <code>RandomForestClassifier</code>
+        usa impureza de Gini. O atributo <code>feature_importances_</code>
+        agrega as contribuições normalizadas das árvores.
+    </p>
+
+    <h3>Critérios de Avaliação</h3>
+    <ul>
+        <li>O modelo usa 100 árvores, amostragem com reposição e semente aleatória 42.</li>
+        <li>A cada divisão é considerado um subconjunto de tamanho próximo à raiz quadrada do número de preditoras, com pelo menos três jogos por folha.</li>
+        <li>O ajuste usa as partidas do time selecionado com valores válidos nas colunas analisadas.</li>
+        <li>A variável-alvo e as preditoras sem variação são excluídas do ranking.</li>
+    </ul>
+
+    <h3>Critérios de Ranqueamento</h3>
+    <p>
+        As variáveis são ordenadas da maior para a menor importância.
+        A importância fica entre 0 e 1 e a soma entre todas as
+        preditoras é 1 quando a floresta produz divisões úteis.
+    </p>
+
+    <ul>
+        <li><b>TOP 1</b> mostra a variável com a maior importância.</li>
+        <li><b>TOP 3</b> reúne as três variáveis com as maiores importâncias.</li>
+        <li><b>TOP 5</b> reúne as cinco variáveis com as maiores importâncias.</li>
+        <li><b>TOP 10</b> reúne as dez variáveis com as maiores importâncias.</li>
+    </ul>
+
+    <h3>Interpretação da Importância</h3>
+    <p>
+        A referência da tabela é a média de importância de todas as
+        preditoras avaliadas. Um valor acima da média indica maior
+        participação nas reduções de impureza da floresta.
+    </p>
+
+    <p>
+        Preditoras correlacionadas podem dividir a importância entre si.
+        Variáveis que oferecem mais pontos de corte podem receber maior
+        importância. Os valores descrevem o ajuste às partidas do time.
+        Medir o desempenho em jogos futuros exige avaliação em jogos posteriores.
+    </p>
+</section>
+
 
 {% endblock %}
