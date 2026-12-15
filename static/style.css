@@ -98,6 +98,16 @@ tbody tr:hover {
     border-radius: 0;
 }
 
+.tabela-ranking {
+    table-layout: fixed;
+    min-width: 600px;
+}
+
+.tabela-ranking th,
+.tabela-ranking td {
+    overflow-wrap: anywhere;
+}
+
 .secao-top td {
     background-color: #eef2f8;
     color: #263b5e;
