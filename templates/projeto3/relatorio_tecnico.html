@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}
+Relatório Técnico e Diagnóstico — Projeto 3
+{% endblock %}
+
+{% block content %}
+
+<style>
+.spacer {
+    margin-top: 20px;
+}
+</style>
+
+<h1>Relatório Técnico, Diagnóstico e Justificativa</h1>
+
+<p>
+    Na seleção de variáveis independentes (<i>Feature Selection</i>), não basta procurar as variáveis com maior pontuação nos rankings.
+    É indispensável diagnosticar redundâncias, vazamento de dados (<i>data leakage</i>), multicolinearidade e limitações matemáticas
+    antes da seleção definitiva das variáveis para modelos de Aprendizado de Máquina e Aprendizado Profundo.
+</p>
+
+<h2>Inspecionar Diagnóstico por Time e Alvo</h2>
+
+<form method="GET"
+      action="{{ url_for('proj3.relatorio_tecnico') }}"
+      class="filtros-grafico"
+>
+    <div class="campo-eixo">
+        <label for="time">Selecione o time:</label>
+        <select name="time" id="time" required>
+            {% for time in times %}
+                <option value="{{ time }}" {% if time == time_selecionado %}selected{% endif %}>
+                    {{ time }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="campo-eixo">
+        <label for="variavel">Selecione a variável alvo:</label>
+        <select name="variavel" id="variavel" required>
+            {% for variavel in variaveis %}
+                <option value="{{ variavel }}" {% if variavel == variavel_selecionada %}selected{% endif %}>
+                    {{ variavel }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit" class="botao-atualizar">
+        Atualizar diagnóstico
+    </button>
+</form>
+
+<h2>Variáveis Redundantes, Inadequadas ou Problemáticas (e Como Foram Tratadas)</h2>
+
+<div class="tabela-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Grupo de Variáveis</th>
+                <th>Tipo de Problema</th>
+                <th>Por que é Problemática?</th>
+                <th>Tratamento Antes da Seleção Definitiva</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>id_time</code>, <code>id_partida</code>, <code>data_partida</code>, <code>confronto</code>, <code>nome_time</code></td>
+                <td><b>Inadequadas / Não-preditivas</b></td>
+                <td>Identificadores técnicos e textos nominais não representam desempenho estatístico e podem induzir memorização (<i>overfitting</i>).</td>
+                <td>Excluídas previamente da lista de variáveis candidatas (<code>obterVariaveis()</code>), mantendo <code>nome_time</code> apenas para filtragem e <code>data_partida</code> para ordenação cronológica no LASSO.</td>
+            </tr>
+            <tr>
+                <td><code>total_rebotes</code>, <code>rebotes_ofensivos</code>, <code>rebotes_defensivos</code></td>
+                <td><b>Redundância Algébrica Perfeita (VIF = ∞)</b></td>
+                <td>Existe identidade exata <code>total_rebotes = rebotes_ofensivos + rebotes_defensivos</code>, gerando colinearidade perfeita em modelos lineares.</td>
+                <td>Sinalizadas automaticamente pelo módulo <b>VIF</b> (exibindo <code>∞</code>). Antes da modelagem linear definitiva, deve-se manter ou o total (<code>total_rebotes</code>) ou o par desagregado, nunca os três juntos.</td>
+            </tr>
+            <tr>
+                <td><code>pontos</code>, <code>arremessos_convertidos</code>, <code>cestas_3_pontos_convertidas</code>, <code>lances_livres_convertidos</code></td>
+                <td><b>Redundância / Composição Exata (VIF = ∞)</b></td>
+                <td>Pela regra do basquete, <code>pontos = 2·FGM + FG3M + FTM</code>. Quando usadas juntas como preditoras de outro alvo, geram colinearidade perfeita; quando usadas para prever <code>pontos</code> do <b>mesmo jogo</b>, constituem <i>data leakage</i>.</td>
+                <td>Identificadas no diagnóstico de VIF e na análise de <i>data leakage</i>. Para previsão de jogos futuros, devem ser substituídas por médias móveis/acumuladas de jogos anteriores (<i>lags</i> temporais).</td>
+            </tr>
+            <tr>
+                <td><code>percentual_arremessos</code>, <code>percentual_3_pontos</code>, <code>percentual_lances_livres</code> vs. convertidos/tentados</td>
+                <td><b>Multicolinearidade Elevada (VIF ≥ 10)</b></td>
+                <td>Os percentuais são razões diretas entre arremessos convertidos e tentados, inflando a variância dos coeficientes estimados.</td>
+                <td>Monitoradas via <b>VIF</b> e penalizadas automaticamente pela regularização L1 do <b>LASSO</b>, que zera coeficientes redundantes.</td>
+            </tr>
+            <tr>
+                <td><code>vitorias_acumuladas</code>, <code>derrotas_acumuladas</code>, <code>percentual_vitorias</code></td>
+                <td><b>Vazamento Temporal (<i>Data Leakage</i>)</b></td>
+                <td>Refletem o acumulado da temporada incluindo o resultado da partida corrente. Se usadas para prever <code>resultado</code> da mesma partida, vazam informação do alvo.</td>
+                <td>Sinalizadas no relatório técnico: em pipelines preditivos reais, devem ser defasadas em pelo menos 1 partida (<code>shift(1)</code>) antes do treinamento.</td>
+            </tr>
+            <tr>
+                <td>Colunas constantes ou com variância nula no recorte do time</td>
+                <td><b>Baixa Variabilidade / Irrelevantes</b></td>
+                <td>Variáveis sem variação não carregam informação discriminativa e causam divisão por zero em correlações e padronizações.</td>
+                <td>Removidas automaticamente antes de cada cálculo (<code>nunique() &gt; 1</code>) em todos os módulos de <code>escolha_variaveis/</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+{% if diagnostico %}
+<div class="spacer"></div>
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Resumo Dinâmico do Diagnóstico — {{ time_selecionado }} (Alvo: {{ variavel_selecionada }} | n = {{ diagnostico.n_partidas }} jogos)
+    </div>
+    <ul>
+        <li><b>Variáveis com VIF = ∞ (dependência linear perfeita):</b> {{ diagnostico.vif_infinito | join(", ") if diagnostico.vif_infinito else "Nenhuma" }}.</li>
+        <li><b>Variáveis com VIF ≥ 10 (multicolinearidade elevada):</b> {{ diagnostico.vif_alto | join(", ") if diagnostico.vif_alto else "Nenhuma" }}.</li>
+        <li><b>Variáveis constantes descartadas:</b> {{ diagnostico.baixa_variabilidade | join(", ") if diagnostico.baixa_variabilidade else "Nenhuma" }}.</li>
+        <li><b>Células ausentes nas variáveis numéricas:</b> {{ diagnostico.ausentes_total }}.</li>
+        <li><b>Diferença de escalas entre preditoras (desvio-padrão):</b> de <code>{{ "%.4f"|format(diagnostico.escala_min_dp) }}</code> até <code>{{ "%.4f"|format(diagnostico.escala_max_dp) }}</code>.</li>
+        <li><b>Variáveis com assimetria forte (|G₁| ≥ 1,00):</b> {{ diagnostico.assimetricas_fortes | join(", ") if diagnostico.assimetricas_fortes else "Nenhuma" }}.</li>
+        <li><b>Variáveis com outliers (regra 1,5×IQR):</b> {{ diagnostico.com_outliers | join(", ") if diagnostico.com_outliers else "Nenhuma" }}.</li>
+    </ul>
+</section>
+{% endif %}
+
+<h2>Verificação dos 12 Riscos Críticos em Feature Selection</h2>
+
+<div class="tabela-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Risco / Problema</th>
+                <th>O que Compromete</th>
+                <th>Verificação e Mitigação Aplicada no Projeto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><b>1. Multicolinearidade</b></td>
+                <td>Infla a variância dos coeficientes e torna a interpretação de modelos lineares instável.</td>
+                <td>Mensurada diretamente pelo módulo <b>VIF</b> e mitigada pela penalização L1 da <b>Regressão LASSO</b>.</td>
+            </tr>
+            <tr>
+                <td><b>2. Redundância de Variáveis</b></td>
+                <td>Adiciona complexidade sem ganho real de informação (ex.: rebotes totais + ofensivos + defensivos).</td>
+                <td>Identificada via <b>VIF = ∞</b> e correlações muito fortes; o <b>Ranking Híbrido</b> permite cruzar relevância com baixa colinearidade.</td>
+            </tr>
+            <tr>
+                <td><b>3. Data Leakage (Vazamento de Dados)</b></td>
+                <td>Produz métricas artificialmente altas em treino/teste, mas falha em previsões de jogos futuros.</td>
+                <td>No LASSO a padronização ocorre dentro de <code>Pipeline</code> + <code>TimeSeriesSplit</code> (sem vazar dados futuros). Estatísticas contemporâneas da mesma partida são alertadas como descritivas e devem ser defasadas para previsão futura.</td>
+            </tr>
+            <tr>
+                <td><b>4. Overfitting</b></td>
+                <td>O modelo decora ruído da amostra pequena de um único time (~75 jogos) e não generaliza.</td>
+                <td>Controlado via validação cruzada cronológica no <b>LASSO</b> (<code>GridSearchCV</code> com <code>TimeSeriesSplit</code>) e restrição de folhas mínimas (<code>min_samples_leaf=3</code>) no <b>Random Forest</b>.</td>
+            </tr>
+            <tr>
+                <td><b>5. Variáveis Irrelevantes</b></td>
+                <td>Aumentam ruído e degradam desempenho de algoritmos sensíveis à dimensionalidade.</td>
+                <td>Filtradas por baixo <code>|r|</code>, alto <code>p-valor</code> (≥ 0,05), <code>MI ≈ 0</code> e coeficientes zerados pelo <b>LASSO</b>.</td>
+            </tr>
+            <tr>
+                <td><b>6. Variáveis com Baixa Variabilidade</b></td>
+                <td>Não discriminam jogos e geram instabilidades numéricas em divisões por desvio-padrão.</td>
+                <td>Filtradas automaticamente (<code>nunique() &gt; 1</code>) antes do cálculo em todos os módulos.</td>
+            </tr>
+            <tr>
+                <td><b>7. Outliers</b></td>
+                <td>Podem distorcer a correlação de Pearson e regressões lineares tradicionais.</td>
+                <td>Contrapostos com métodos robustos a extremos: <b>Correlação de Spearman</b> (postos), <b>Mutual Information</b> e <b>Random Forest</b>.</td>
+            </tr>
+            <tr>
+                <td><b>8. Dados Ausentes</b></td>
+                <td>Podem introduzir viés ou quebrar estimadores matriciais.</td>
+                <td>Verificados na base (0 valores ausentes) e protegidos defensivamente com tratamento de <code>NaN</code> e <code>±inf</code> em cada módulo.</td>
+            </tr>
+            <tr>
+                <td><b>9. Distribuições Assimétricas</b></td>
+                <td>Viola pressupostos de normalidade de testes paramétricos e reduz sensibilidade linear.</td>
+                <td>Mitigadas combinando testes paramétricos (<b>Pearson / p-value</b>) com técnicas não-paramétricas (<b>Spearman</b> e <b>Mutual Information</b>).</td>
+            </tr>
+            <tr>
+                <td><b>10. Instabilidade das Variáveis</b></td>
+                <td>Pequenas mudanças na amostra alteram quais variáveis aparecem no topo.</td>
+                <td>Reduzida com <code>random_state=42</code>, 100 árvores no Random Forest e avaliação de consistência entre métodos no <b>Ranking Híbrido</b>.</td>
+            </tr>
+            <tr>
+                <td><b>11. Variáveis com Escalas Diferentes</b></td>
+                <td>Variáveis de alta magnitude (ex.: <code>pontos</code> ~115) dominam penalizações sobre variáveis pequenas (ex.: <code>percentual_arremessos</code> ~0,47).</td>
+                <td>Corrigido por padronização (<code>StandardScaler</code>) nas preditoras e no alvo dentro do <b>LASSO</b> e centralização/escala no <b>VIF</b>.</td>
+            </tr>
+            <tr>
+                <td><b>12. Viés de Seleção</b></td>
+                <td>Selecionar variáveis olhando todo o conjunto antes de validar superestima a capacidade preditiva.</td>
+                <td>Documentado como limitação metodológica: a seleção exploratória serve para descoberta de padrões, mas a seleção definitiva deve ocorrer dentro de cada dobra de treino na validação temporal.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2>Seleção de Variáveis vs. Redução de Dimensionalidade (ex.: PCA)</h2>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">Por que Não Confundir Feature Selection com PCA?</div>
+    <p>
+        Não existe uma única técnica capaz de encontrar sempre as melhores variáveis: a escolha depende do objetivo,
+        do time analisado, da variável-alvo e do algoritmo preditivo. Além disso, é fundamental distinguir
+        <b>Seleção de Variáveis</b> de <b>Redução de Dimensionalidade</b>:
+    </p>
+    <div class="tabela-container" style="margin-top: 12px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Aspecto</th>
+                    <th>Seleção de Variáveis (<i>Feature Selection</i> — Projeto 3)</th>
+                    <th>Redução de Dimensionalidade (ex.: PCA)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>O que faz</b></td>
+                    <td>Escolhe um subconjunto das <b>variáveis originais</b> da base (ex.: <code>arremessos_convertidos</code>, <code>assistencias</code>).</td>
+                    <td><b>Transforma</b> as variáveis originais em novos componentes sintéticos (combinações lineares ortogonais).</td>
+                </tr>
+                <tr>
+                    <td><b>Interpretabilidade no Basquete</b></td>
+                    <td><b>Alta:</b> treinadores e analistas entendem diretamente qual estatística impacta o alvo.</td>
+                    <td><b>Baixa:</b> um componente principal mistura pontos, rebotes e faltas em pesos abstratos.</td>
+                </tr>
+                <tr>
+                    <td><b>Quando usar</b></td>
+                    <td>Quando se busca explicabilidade, redução de custo de coleta e entendimento tático por equipe.</td>
+                    <td>Quando o foco é compressão matemática e eliminação total de colinearidade sem exigir leitura direta das features.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<h2>Síntese Técnica e Limitações Encontradas</h2>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">Critérios Matemáticos, Resultados e Limitações</div>
+    <ul>
+        <li>
+            <b>Especificidade por Equipe e por Alvo:</b> Como previsto no enunciado, o conjunto de variáveis independentes muda
+            tanto ao trocar a variável-alvo (ex.: prever <code>pontos</code> vs. <code>assistencias</code>) quanto ao trocar a equipe,
+            refletindo estilos táticos distintos na temporada da NBA.
+        </li>
+        <li>
+            <b>Limitação Amostral por Time:</b> Cada equipe disputa cerca de 75 partidas na base. Amostras dessa ordem elevam a variância
+            de estimadores não-paramétricos (como <i>Mutual Information</i> via k-NN) e exigem cautela na interpretação de árvores profundas.
+        </li>
+        <li>
+            <b>Análise Contemporânea vs. Previsão Futura:</b> As correlações calculadas sobre colunas da mesma linha descrevem associações
+            dentro do mesmo jogo. Para prever o próximo jogo em produção, as variáveis independentes selecionadas devem ser agregadas
+            historicamente (médias dos últimos jogos antes da data da partida) para evitar <i>data leakage</i>.
+        </li>
+        <li>
+            <b>Complementaridade das 7 Técnicas:</b> <b>Pearson</b> e <b>p-value</b> captam relações lineares; <b>Spearman</b> e
+            <b>Mutual Information</b> captam relações monotônicas e não-lineares; <b>Random Forest</b> captura interações complexas;
+            <b>VIF</b> audita multicolinearidade; e <b>LASSO</b> realiza seleção esparsa penalizada. O uso conjunto no
+            <a href="{{ url_for('proj3.ranking_hibrido', time=time_selecionado, variavel=variavel_selecionada) }}">Ranking Híbrido</a>
+            mitiga os pontos cegos individuais de cada técnica.
+        </li>
+    </ul>
+</section>
+
+{% endblock %}
