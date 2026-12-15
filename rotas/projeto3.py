@@ -7,6 +7,21 @@ from escolha_variaveis.vif import calcularVif
 from escolha_variaveis.mutual_information import calcularInformacaoMutua
 from escolha_variaveis.random_forest import calcularImportanciaRandomForest
 from escolha_variaveis.lasso import calcularLasso
+from escolha_variaveis.ranking_hibrido import (
+    METODOS_DISPONIVEIS,
+    METODOS_PADRAO,
+    calcularRankingHibrido,
+    diagnosticarProblemasSelecao,
+)
+from escolha_variaveis.graficos import (
+    graficoCorrelacao,
+    graficoSignificancia,
+    graficoVif,
+    graficoMutualInformation,
+    graficoRandomForest,
+    graficoLasso,
+    graficoRankingHibrido,
+)
 
 proj3_bp = Blueprint("proj3", __name__)
 
@@ -45,6 +60,7 @@ def pearson():
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
     resultados = None
+    grafico_html = None
 
     if time_selecionado in times and variavel_selecionada in variaveis:
         resultados = calcularPearson(
@@ -53,6 +69,9 @@ def pearson():
             variavel_selecionada,
             variaveis
         )
+        grafico_html = graficoCorrelacao(
+            resultados, "Pearson", time_selecionado, variavel_selecionada
+        ).to_html(full_html=False, include_plotlyjs="cdn")
 
     return render_template(
         "projeto3/pearson.html",
@@ -60,7 +79,8 @@ def pearson():
         variaveis=variaveis,
         time_selecionado=time_selecionado,
         variavel_selecionada=variavel_selecionada,
-        resultados=resultados
+        resultados=resultados,
+        grafico=grafico_html
     )
 
 @proj3_bp.route("/spearman")
@@ -72,7 +92,8 @@ def spearman():
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
     resultados = None
-    
+    grafico_html = None
+
     if time_selecionado in times and variavel_selecionada in variaveis:
         resultados = calcularSpearman(
             df,
@@ -80,6 +101,9 @@ def spearman():
             variavel_selecionada,
             variaveis
         )
+        grafico_html = graficoCorrelacao(
+            resultados, "Spearman", time_selecionado, variavel_selecionada
+        ).to_html(full_html=False, include_plotlyjs="cdn")
 
     return render_template(
         "projeto3/spearman.html",
@@ -87,7 +111,8 @@ def spearman():
         variaveis=variaveis,
         time_selecionado=time_selecionado,
         variavel_selecionada=variavel_selecionada,
-        resultados=resultados
+        resultados=resultados,
+        grafico=grafico_html
     )
 
 @proj3_bp.route("/significancia")
@@ -99,14 +124,18 @@ def significancia():
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
     resultados = None
+    grafico_html = None
 
     if time_selecionado in times and variavel_selecionada in variaveis:
         resultados = calcularSignificancia(
-            df, 
-            time_selecionado, 
-            variavel_selecionada, 
+            df,
+            time_selecionado,
+            variavel_selecionada,
             variaveis
         )
+        grafico_html = graficoSignificancia(
+            resultados, time_selecionado, variavel_selecionada
+        ).to_html(full_html=False, include_plotlyjs="cdn")
 
     return render_template(
         "projeto3/significancia.html",
@@ -114,7 +143,8 @@ def significancia():
         variaveis=variaveis,
         time_selecionado=time_selecionado,
         variavel_selecionada=variavel_selecionada,
-        resultados=resultados
+        resultados=resultados,
+        grafico=grafico_html
     )
 
 @proj3_bp.route("/vif")
@@ -126,6 +156,7 @@ def vif():
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
     resultados = None
+    grafico_html = None
 
     if time_selecionado in times and variavel_selecionada in variaveis:
         resultados = calcularVif(
@@ -134,6 +165,9 @@ def vif():
             variavel_selecionada,
             variaveis
         )
+        grafico_html = graficoVif(
+            resultados, time_selecionado, variavel_selecionada
+        ).to_html(full_html=False, include_plotlyjs="cdn")
 
     return render_template(
         "projeto3/vif.html",
@@ -141,7 +175,8 @@ def vif():
         variaveis=variaveis,
         time_selecionado=time_selecionado,
         variavel_selecionada=variavel_selecionada,
-        resultados=resultados
+        resultados=resultados,
+        grafico=grafico_html
     )
 
 @proj3_bp.route("/mutual_information")
@@ -153,6 +188,7 @@ def mutual_information():
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
     resultados = None
+    grafico_html = None
 
     if time_selecionado in times and variavel_selecionada in variaveis:
         resultados = calcularInformacaoMutua(
@@ -161,6 +197,9 @@ def mutual_information():
             variavel_selecionada,
             variaveis
         )
+        grafico_html = graficoMutualInformation(
+            resultados, time_selecionado, variavel_selecionada
+        ).to_html(full_html=False, include_plotlyjs="cdn")
 
     return render_template(
         "projeto3/mutual_information.html",
@@ -168,7 +207,8 @@ def mutual_information():
         variaveis=variaveis,
         time_selecionado=time_selecionado,
         variavel_selecionada=variavel_selecionada,
-        resultados=resultados
+        resultados=resultados,
+        grafico=grafico_html
     )
 
 @proj3_bp.route("/random_forest")
@@ -180,6 +220,7 @@ def random_forest():
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
     resultados = None
+    grafico_html = None
 
     if time_selecionado in times and variavel_selecionada in variaveis:
         resultados = calcularImportanciaRandomForest(
@@ -188,6 +229,9 @@ def random_forest():
             variavel_selecionada,
             variaveis
         )
+        grafico_html = graficoRandomForest(
+            resultados, time_selecionado, variavel_selecionada
+        ).to_html(full_html=False, include_plotlyjs="cdn")
 
     return render_template(
         "projeto3/random_forest.html",
@@ -195,7 +239,8 @@ def random_forest():
         variaveis=variaveis,
         time_selecionado=time_selecionado,
         variavel_selecionada=variavel_selecionada,
-        resultados=resultados
+        resultados=resultados,
+        grafico=grafico_html
     )
 
 @proj3_bp.route("/lasso")
@@ -207,6 +252,7 @@ def lasso():
     variavel_selecionada = request.args.get("variavel", variaveis[0])
 
     resultados = None
+    grafico_html = None
 
     if time_selecionado in times and variavel_selecionada in variaveis:
         resultados = calcularLasso(
@@ -215,6 +261,9 @@ def lasso():
             variavel_selecionada,
             variaveis
         )
+        grafico_html = graficoLasso(
+            resultados, time_selecionado, variavel_selecionada
+        ).to_html(full_html=False, include_plotlyjs="cdn")
 
     return render_template(
         "projeto3/lasso.html",
@@ -222,5 +271,83 @@ def lasso():
         variaveis=variaveis,
         time_selecionado=time_selecionado,
         variavel_selecionada=variavel_selecionada,
-        resultados=resultados
+        resultados=resultados,
+        grafico=grafico_html
+    )
+
+@proj3_bp.route("/ranking_hibrido")
+def ranking_hibrido():
+    times = obterTimes()
+    variaveis = obterVariaveis()
+
+    time_selecionado = request.args.get("time", times[0])
+    variavel_selecionada = request.args.get("variavel", "pontos" if "pontos" in variaveis else variaveis[0])
+    metodos_selecionados = request.args.getlist("metodos")
+    metodos_selecionados = [m for m in metodos_selecionados if m in METODOS_DISPONIVEIS]
+    if not metodos_selecionados:
+        metodos_selecionados = METODOS_PADRAO.copy()
+
+    tabela_hibrida = []
+    grafico_html = None
+    diagnostico = None
+
+    if time_selecionado in times and variavel_selecionada in variaveis:
+        tabela_hibrida = calcularRankingHibrido(
+            df,
+            time_selecionado,
+            variavel_selecionada,
+            variaveis,
+            metodos_selecionados,
+        )
+        grafico_html = graficoRankingHibrido(
+            tabela_hibrida,
+            METODOS_DISPONIVEIS,
+            metodos_selecionados,
+            time_selecionado,
+            variavel_selecionada,
+        ).to_html(full_html=False, include_plotlyjs="cdn")
+        diagnostico = diagnosticarProblemasSelecao(
+            df,
+            time_selecionado,
+            variavel_selecionada,
+            variaveis,
+        )
+
+    return render_template(
+        "projeto3/ranking_hibrido.html",
+        times=times,
+        variaveis=variaveis,
+        time_selecionado=time_selecionado,
+        variavel_selecionada=variavel_selecionada,
+        metodos_disponiveis=METODOS_DISPONIVEIS,
+        metodos_selecionados=metodos_selecionados,
+        tabela_hibrida=tabela_hibrida[:10],
+        grafico=grafico_html,
+        diagnostico=diagnostico,
+    )
+
+@proj3_bp.route("/relatorio_tecnico")
+def relatorio_tecnico():
+    times = obterTimes()
+    variaveis = obterVariaveis()
+
+    time_selecionado = request.args.get("time", times[0])
+    variavel_selecionada = request.args.get("variavel", "pontos" if "pontos" in variaveis else variaveis[0])
+
+    diagnostico = None
+    if time_selecionado in times and variavel_selecionada in variaveis:
+        diagnostico = diagnosticarProblemasSelecao(
+            df,
+            time_selecionado,
+            variavel_selecionada,
+            variaveis,
+        )
+
+    return render_template(
+        "projeto3/relatorio_tecnico.html",
+        times=times,
+        variaveis=variaveis,
+        time_selecionado=time_selecionado,
+        variavel_selecionada=variavel_selecionada,
+        diagnostico=diagnostico,
     )
