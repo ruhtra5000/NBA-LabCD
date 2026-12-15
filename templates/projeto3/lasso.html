@@ -6,6 +6,12 @@ Regressão LASSO
 
 {% block content %}
 
+<style>
+.spacer {
+    margin-top: 20px;
+}
+</style>
+
 <h1>Regressão LASSO</h1>
 
 <h2>Selecione uma configuração</h2>
@@ -44,5 +50,120 @@ Regressão LASSO
         Selecionar configuração
     </button>
 </form>
+
+{% if resultados is not none %}
+<div class="tabela-container">
+    <table class="tabela-ranking">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Variável</th>
+                <th>Coeficiente padronizado</th>
+                <th>Interpretação</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for variavel, valor in resultados.items() %}
+                {% if loop.index == 1 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 3</td>
+                    </tr>
+                {% elif loop.index == 4 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 5</td>
+                    </tr>
+                {% elif loop.index == 6 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 10</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ variavel }}</td>
+                    <td>{{ "%.4f"|format(valor) }}</td>
+                    <td>
+                        {% if valor > 0 %}
+                            Associação positiva
+                        {% elif valor < 0 %}
+                            Associação negativa
+                        {% else %}
+                            Coeficiente zerado
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">Dados insuficientes para calcular o ranking.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="spacer"></div>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Informações Adicionais - Regressão LASSO
+    </div>
+
+    <h3>Fundamentos Matemáticos</h3>
+    <p>
+        A regressão LASSO combina o erro quadrático com uma penalização
+        L1, dada pela soma dos valores absolutos dos coeficientes. O
+        parâmetro α controla quanto o ajuste penaliza esses valores.
+    </p>
+
+    <div class="formula-box">
+        min [(1 / 2n) · Σᵢ (yᵢ − ŷᵢ)² + α · Σⱼ |βⱼ|]
+    </div>
+
+    <p>
+        Na fórmula, n é o número de partidas, yᵢ é o valor observado,
+        ŷᵢ é o valor ajustado e βⱼ é o coeficiente de cada preditora.
+        O intercepto fica fora da penalização. A implementação usa
+        <code>sklearn.linear_model.Lasso</code> com preditoras e alvo
+        padronizados.
+    </p>
+
+    <h3>Critérios de Avaliação</h3>
+    <ul>
+        <li>O ajuste usa as partidas do time selecionado com valores válidos nas colunas analisadas. O alvo e as preditoras sem variação ficam fora do ranking.</li>
+        <li>O valor de α é selecionado entre 21 valores de 0,003 a 1 pelo menor erro quadrático médio em até cinco divisões cronológicas.</li>
+        <li>Em cada divisão, a padronização e o ajuste usam os jogos de treino e o erro é calculado nos jogos posteriores.</li>
+        <li>Se o alvo for constante em todos os blocos de treino, usa-se α = 1, a maior penalização da grade.</li>
+    </ul>
+
+    <h3>Critérios de Ranqueamento</h3>
+    <p>
+        As variáveis são ordenadas pelo valor absoluto do coeficiente
+        padronizado, do maior para o menor. O sinal original aparece na tabela.
+    </p>
+
+    <ul>
+        <li><b>TOP 1</b> mostra a variável com o maior coeficiente em módulo.</li>
+        <li><b>TOP 3</b> reúne as três variáveis com os maiores módulos.</li>
+        <li><b>TOP 5</b> reúne as cinco variáveis com os maiores módulos.</li>
+        <li><b>TOP 10</b> reúne as dez variáveis com os maiores módulos.</li>
+    </ul>
+
+    <h3>Interpretação dos Coeficientes</h3>
+    <p>
+        O coeficiente estima a variação do alvo em desvios-padrão para um
+        aumento de um desvio-padrão na preditora, mantendo as demais fixas.
+        Um coeficiente zero indica que a penalização retirou a contribuição
+        da variável no modelo ajustado. A tabela pode incluir zeros quando o
+        modelo retém menos de dez preditoras.
+    </p>
+
+    <p>
+        Entre estatísticas muito correlacionadas, o LASSO pode atribuir o
+        peso a apenas uma delas. Para o alvo vitória ou derrota, o coeficiente
+        descreve uma associação no ajuste linear do indicador binário.
+    </p>
+</section>
+
 
 {% endblock %}
