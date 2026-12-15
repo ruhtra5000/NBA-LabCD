@@ -6,6 +6,12 @@ Fator de inflação da variância
 
 {% block content %}
 
+<style>
+.spacer {
+    margin-top: 20px;
+}
+</style>
+
 <h1>Fator de inflação da variância (VIF)</h1>
 
 <h2>Selecione uma configuração</h2>
@@ -44,5 +50,123 @@ Fator de inflação da variância
         Selecionar configuração
     </button>
 </form>
+
+{% if resultados is not none %}
+<div class="tabela-container">
+    <table class="tabela-ranking">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Variável</th>
+                <th>VIF</th>
+                <th>Interpretação</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for variavel, valor in resultados.items() %}
+                {% set infinito = (valor|string) == "inf" %}
+                {% if loop.index == 1 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 3</td>
+                    </tr>
+                {% elif loop.index == 4 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 5</td>
+                    </tr>
+                {% elif loop.index == 6 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 10</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ variavel }}</td>
+                    <td>{{ "∞" if infinito else "%.4f"|format(valor) }}</td>
+                    <td>
+                        {% if infinito %}
+                            Dependência linear perfeita
+                        {% elif valor >= 10 %}
+                            Multicolinearidade elevada
+                        {% elif valor >= 5 %}
+                            Multicolinearidade moderada
+                        {% else %}
+                            Multicolinearidade baixa
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">Dados insuficientes para calcular o ranking.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="spacer"></div>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Informações Adicionais - Fator de Inflação da Variância (VIF)
+    </div>
+
+    <h3>Fundamentos Matemáticos</h3>
+    <p>
+        O fator de inflação da variância mede quanto a variância do coeficiente
+        de uma preditora aumenta devido à sua relação linear com as outras
+        preditoras. Para cada variável Xⱼ, ajusta-se uma regressão de Xⱼ em
+        função das demais e calcula-se o coeficiente de determinação Rⱼ².
+    </p>
+
+    <div class="formula-box">
+        VIFⱼ = 1 / (1 − Rⱼ²)
+    </div>
+
+    <p>
+        O ajuste usa mínimos quadrados com <code>numpy.linalg.lstsq()</code>.
+        A centralização das colunas equivale à inclusão do intercepto.
+        Quando as demais variáveis reproduzem Xⱼ com precisão numérica,
+        o VIF é apresentado como infinito (∞).
+    </p>
+
+    <h3>Critérios de Avaliação</h3>
+    <ul>
+        <li>O cálculo usa as partidas do time selecionado com valores válidos nas colunas analisadas.</li>
+        <li>A variável-alvo é excluída das preditoras. As colunas sem variação também são descartadas.</li>
+        <li>São exigidos pelo menos três jogos completos e mais observações do que preditoras.</li>
+        <li>O VIF avalia a redundância linear entre preditoras. A força da associação com o alvo é avaliada pelos outros métodos.</li>
+    </ul>
+
+    <h3>Critérios de Ranqueamento</h3>
+    <p>
+        As variáveis são ordenadas do menor para o maior VIF, priorizando
+        aquelas que apresentam menor redundância linear.
+    </p>
+
+    <ul>
+        <li><b>TOP 1</b> mostra a variável com o menor VIF.</li>
+        <li><b>TOP 3</b> reúne as três variáveis com os menores fatores.</li>
+        <li><b>TOP 5</b> reúne as cinco variáveis com os menores fatores.</li>
+        <li><b>TOP 10</b> reúne as dez variáveis com os menores fatores.</li>
+    </ul>
+
+    <h3>Interpretação da Multicolinearidade</h3>
+    <ul>
+        <li><b>VIF de 1 até menos de 5</b> indica multicolinearidade baixa pela referência adotada.</li>
+        <li><b>VIF de 5 até menos de 10</b> indica multicolinearidade moderada.</li>
+        <li><b>VIF de 10 ou mais</b> indica multicolinearidade elevada.</li>
+        <li><b>VIF infinito</b> indica dependência linear perfeita entre as variáveis.</li>
+    </ul>
+
+    <p>
+        Os limites 5 e 10 servem como referências práticas. Na base da NBA,
+        os rebotes totais são a soma dos ofensivos e defensivos. Quando as
+        três medidas entram juntas como preditoras, essa identidade torna
+        infinito o VIF de cada uma.
+    </p>
+</section>
+
 
 {% endblock %}

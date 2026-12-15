@@ -1,12 +1,18 @@
 {% extends "base.html" %}
 
 {% block title %}
-Informatação Mútua
+Informação Mútua
 {% endblock %}
 
 {% block content %}
 
-<h1>Informatação Mútua</h1>
+<style>
+.spacer {
+    margin-top: 20px;
+}
+</style>
+
+<h1>Informação Mútua</h1>
 
 <h2>Selecione uma configuração</h2>
 
@@ -44,5 +50,118 @@ Informatação Mútua
         Selecionar configuração
     </button>
 </form>
+
+{% if resultados is not none %}
+<div class="tabela-container">
+    <table class="tabela-ranking">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Variável</th>
+                <th>Informação mútua (nats)</th>
+                <th>Interpretação</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for variavel, valor in resultados.items() %}
+                {% if loop.index == 1 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 3</td>
+                    </tr>
+                {% elif loop.index == 4 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 5</td>
+                    </tr>
+                {% elif loop.index == 6 %}
+                    <tr class="secao-top">
+                        <td colspan="4">TOP 10</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ variavel }}</td>
+                    <td>{{ "%.4f"|format(valor) }}</td>
+                    <td>
+                        {% if valor > 0 %}
+                            Dependência estimada
+                        {% else %}
+                            Estimativa nula
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">Dados insuficientes para calcular o ranking.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="spacer"></div>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Informações Adicionais - Informação Mútua
+    </div>
+
+    <h3>Fundamentos Matemáticos</h3>
+    <p>
+        A informação mútua mede quanto conhecer uma variável X reduz a
+        incerteza sobre Y. Ela compara a distribuição conjunta das duas
+        variáveis com as distribuições marginais e capta dependências
+        lineares e não lineares.
+    </p>
+
+    <div class="formula-box">
+        I(X; Y) = E[ln(p(X, Y) / (p(X) · p(Y)))]
+    </div>
+
+    <p>
+        A estimativa usa até três vizinhos mais próximos e é expressa em nats
+        pelo uso do logaritmo natural. O scikit-learn utiliza
+        <code>mutual_info_regression()</code> para alvos quantitativos e
+        <code>mutual_info_classif()</code> para o resultado da partida
+        (vitória ou derrota).
+    </p>
+
+    <h3>Critérios de Avaliação</h3>
+    <ul>
+        <li>O cálculo usa as partidas do time selecionado com valores válidos nas colunas analisadas.</li>
+        <li>A variável-alvo e as preditoras sem variação são excluídas do ranking.</li>
+        <li>O resultado da partida é tratado como discreto. As demais estatísticas são tratadas como quantitativas na estimação.</li>
+        <li>A semente aleatória 42 torna reproduzível o tratamento de empates nos valores quantitativos.</li>
+    </ul>
+
+    <h3>Critérios de Ranqueamento</h3>
+    <p>
+        As preditoras são ordenadas da maior para a menor informação
+        mútua estimada com a variável-alvo.
+    </p>
+
+    <ul>
+        <li><b>TOP 1</b> mostra a variável com a maior informação mútua estimada.</li>
+        <li><b>TOP 3</b> reúne as três variáveis mais informativas.</li>
+        <li><b>TOP 5</b> reúne as cinco variáveis mais informativas.</li>
+        <li><b>TOP 10</b> reúne as dez variáveis mais informativas.</li>
+    </ul>
+
+    <h3>Interpretação da Dependência</h3>
+    <p>
+        Valores maiores indicam maior dependência estimada entre a preditora
+        e o alvo. Uma estimativa nula pode ocorrer quando a associação é fraca
+        ou a amostra é pequena.
+    </p>
+
+    <p>
+        Cada relação é avaliada em um par de variáveis. Assim, preditoras
+        redundantes podem aparecer juntas no topo. A pontuação e os
+        arremessos da mesma partida, por exemplo, compartilham informação por
+        construção. Essa relação descreve o jogo já disputado.
+    </p>
+</section>
+
 
 {% endblock %}
