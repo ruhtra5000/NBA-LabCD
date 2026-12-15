@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}
+Ranking Híbrido — Seleção de Variáveis
+{% endblock %}
+
+{% block content %}
+
+<style>
+.spacer {
+    margin-top: 20px;
+}
+
+.checkboxes-metodos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0 18px 0;
+}
+
+.checkbox-metodo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1F2937;
+    cursor: pointer;
+}
+
+.checkbox-metodo input {
+    accent-color: #4F46E5;
+    width: 16px;
+    height: 16px;
+}
+
+.grafico-container {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 20px 0;
+    overflow-x: auto;
+}
+</style>
+
+<h1>Ranking Híbrido de Seleção de Variáveis</h1>
+
+<p>
+    Combine múltiplas técnicas estatísticas e de aprendizado de máquina para o mesmo time e variável-alvo.
+    Os números na tabela representam a <b>posição obtida em cada ranking individual</b> (1º = mais relevante),
+    permitindo identificar quais variáveis aparecem consistentemente entre as primeiras posições.
+</p>
+
+<h2>Selecione o time, a variável-alvo e os métodos para comparação</h2>
+
+<form method="GET"
+      action="{{ url_for('proj3.ranking_hibrido') }}"
+      class="filtros-grafico"
+      style="display: block;"
+>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end;">
+        <div class="campo-eixo">
+            <label for="time">Selecione o time:</label>
+            <select name="time" id="time" required>
+                {% for time in times %}
+                    <option value="{{ time }}" {% if time == time_selecionado %}selected{% endif %}>
+                        {{ time }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo-eixo">
+            <label for="variavel">Selecione a variável alvo:</label>
+            <select name="variavel" id="variavel" required>
+                {% for variavel in variaveis %}
+                    <option value="{{ variavel }}" {% if variavel == variavel_selecionada %}selected{% endif %}>
+                        {{ variavel }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="botao-atualizar">
+            Comparar métodos
+        </button>
+    </div>
+
+    <div style="margin-top: 16px;">
+        <label style="font-weight: 600; font-size: 14px; color: #374151;">Métodos incluídos no Ranking Híbrido:</label>
+        <div class="checkboxes-metodos">
+            {% for chave, nome in metodos_disponiveis.items() %}
+                <label class="checkbox-metodo">
+                    <input type="checkbox"
+                           name="metodos"
+                           value="{{ chave }}"
+                           {% if chave in metodos_selecionados %}checked{% endif %}>
+                    <span>{{ nome }}</span>
+                </label>
+            {% endfor %}
+        </div>
+    </div>
+</form>
+
+{% if tabela_hibrida %}
+<h2>Tabela Comparativa de Posições — {{ time_selecionado }} (Alvo: {{ variavel_selecionada }})</h2>
+
+<div class="tabela-container">
+    <table class="tabela-ranking">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Variável</th>
+                {% for chave in metodos_selecionados %}
+                    <th>{{ metodos_disponiveis[chave] }}</th>
+                {% endfor %}
+                <th>Posição Média</th>
+                <th>Consistência</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for linha in tabela_hibrida %}
+                {% if loop.index == 1 %}
+                    <tr class="secao-top">
+                        <td colspan="{{ metodos_selecionados|length + 4 }}">TOP 3 HÍBRIDO</td>
+                    </tr>
+                {% elif loop.index == 4 %}
+                    <tr class="secao-top">
+                        <td colspan="{{ metodos_selecionados|length + 4 }}">TOP 5 HÍBRIDO</td>
+                    </tr>
+                {% elif loop.index == 6 %}
+                    <tr class="secao-top">
+                        <td colspan="{{ metodos_selecionados|length + 4 }}">TOP 10 HÍBRIDO</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td><b>{{ loop.index }}</b></td>
+                    <td><b>{{ linha.variavel }}</b></td>
+                    {% for chave in metodos_selecionados %}
+                        <td>{{ linha.posicoes[chave] if linha.posicoes[chave] is not none else "—" }}</td>
+                    {% endfor %}
+                    <td><b>{{ "%.4f"|format(linha.posicao_media) }}</b></td>
+                    <td>{{ linha.consistencia }} ({{ linha.vezes_top5 }}/{{ linha.total_metodos }} no TOP 5)</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if grafico %}
+<h2>Visualização do Consenso entre os Métodos Selecionados</h2>
+<div class="grafico-container">
+    {{ grafico | safe }}
+</div>
+{% endif %}
+{% endif %}
+
+<div class="spacer"></div>
+
+<section class="explicacao-teste">
+    <div class="explicacao-teste-titulo">
+        Tabela de Critérios e Metodologia — Ranking Híbrido
+    </div>
+
+    <div class="tabela-container" style="margin: 16px 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Critério Interno</th>
+                    <th>Regra Aplicada no Ranking Híbrido</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Métrica de Agregação</b></td>
+                    <td>Posição média (<i>Mean Rank / Borda Count</i>) entre os rankings completos de todas as técnicas selecionadas pelo usuário.</td>
+                </tr>
+                <tr>
+                    <td><b>Critério de Desempate</b></td>
+                    <td>Menor desvio-padrão das posições entre os métodos (priorizando maior concordância/estabilidade entre técnicas).</td>
+                </tr>
+                <tr>
+                    <td><b>Definição de TOP 1 / TOP 3 / TOP 5 / TOP 10</b></td>
+                    <td>Menores posições médias acumuladas: quanto mais próximo de 1,0000, mais consistentemente a variável aparece no topo em todos os métodos escolhidos.</td>
+                </tr>
+                <tr>
+                    <td><b>Observação sobre o VIF</b></td>
+                    <td>Quando o VIF é incluído no híbrido, seu ranking prioriza variáveis com menor multicolinearidade (menor VIF), atuando como contrapeso contra redundância linear.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if diagnostico %}
+    <h3>Alertas Automáticos de Qualidade para {{ time_selecionado }} (Alvo: {{ variavel_selecionada }})</h3>
+    <ul>
+        <li>
+            <b>Dependência linear perfeita (VIF = ∞):</b>
+            {% if diagnostico.vif_infinito %}
+                {{ diagnostico.vif_infinito | join(", ") }} — recomenda-se não incluir todas simultaneamente em modelos lineares.
+            {% else %}
+                Nenhuma detectada neste conjunto.
+            {% endif %}
+        </li>
+        <li>
+            <b>Multicolinearidade elevada (VIF ≥ 10):</b>
+            {% if diagnostico.vif_alto %}
+                {{ diagnostico.vif_alto | join(", ") }}.
+            {% else %}
+                Nenhuma preditora finita com VIF ≥ 10.
+            {% endif %}
+        </li>
+        <li>
+            <b>Diagnóstico completo:</b>
+            Consulte a seção <a href="{{ url_for('proj3.relatorio_tecnico', time=time_selecionado, variavel=variavel_selecionada) }}">Relatório Técnico e Diagnóstico</a>
+            para ver a análise detalhada de variáveis redundantes, <i>data leakage</i>, limitações e os 12 riscos críticos de <i>Feature Selection</i>.
+        </li>
+    </ul>
+    {% endif %}
+</section>
+
+{% endblock %}
