@@ -117,7 +117,7 @@
         </a>
 
         <a href="{{ url_for('proj3.mutual_information') }}" class="card-analise">
-            <h2>Informatação Mútua</h2>
+            <h2>Informação Mútua</h2>
             <p>
                 Mede a quantidade de informação compartilhada entre variáveis, identificando relações lineares e não lineares.
             </p>
@@ -138,6 +138,22 @@
                 Utiliza regularização para reduzir coeficientes e selecionar variáveis relevantes.
             </p>
             <span class="card-link">Ver análise →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.ranking_hibrido') }}" class="card-analise">
+            <h2>Ranking Híbrido</h2>
+            <p>
+                Combine e compare múltiplas técnicas de seleção de variáveis simultaneamente para identificar as preditoras mais consistentes.
+            </p>
+            <span class="card-link">Comparar métodos →</span>
+        </a>
+
+        <a href="{{ url_for('proj3.relatorio_tecnico') }}" class="card-analise">
+            <h2>Relatório Técnico e Diagnóstico</h2>
+            <p>
+                Análise de variáveis redundantes e problemáticas, critérios matemáticos, limitações, seleção vs. PCA e verificação de riscos.
+            </p>
+            <span class="card-link">Ver relatório técnico →</span>
         </a>
 
     </section>

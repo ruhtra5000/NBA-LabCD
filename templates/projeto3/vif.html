@@ -105,6 +105,14 @@ Fator de inflação da variância
 </div>
 {% endif %}
 
+{% if grafico %}
+<div class="spacer"></div>
+<h2>Gráfico de Resultados — Fator de Inflação da Variância (VIF)</h2>
+<div class="grafico-container" style="background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:16px;">
+    {{ grafico | safe }}
+</div>
+{% endif %}
+
 <div class="spacer"></div>
 
 <section class="explicacao-teste">
@@ -138,6 +146,24 @@ Fator de inflação da variância
         <li>São exigidos pelo menos três jogos completos e mais observações do que preditoras.</li>
         <li>O VIF avalia a redundância linear entre preditoras. A força da associação com o alvo é avaliada pelos outros métodos.</li>
     </ul>
+
+    <h3>Tabela de Critérios Internos da Técnica</h3>
+    <div class="tabela-container" style="margin: 12px 0 18px 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Critério</th>
+                    <th>Regra Aplicada no VIF</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><b>Métrica / Unidade</b></td><td><code>VIF = 1 / (1 − R²)</code>, fator adimensional ≥ 1,0000 (ou <code>∞</code> em dependência linear perfeita).</td></tr>
+                <tr><td><b>Faixas de Corte</b></td><td><code>VIF &lt; 5</code> (baixa), <code>5 ≤ VIF &lt; 10</code> (moderada), <code>VIF ≥ 10</code> (elevada), <code>∞</code> (perfeita).</td></tr>
+                <tr><td><b>Critério de Ordenação</b></td><td>Ordem crescente do VIF (menores valores representam menor redundância linear entre preditoras).</td></tr>
+                <tr><td><b>Definição de TOP 1 / 3 / 5 / 10</b></td><td>Respectivamente a 1ª, as 3, as 5 e as 10 preditoras com menor multicolinearidade.</td></tr>
+            </tbody>
+        </table>
+    </div>
 
     <h3>Critérios de Ranqueamento</h3>
     <p>

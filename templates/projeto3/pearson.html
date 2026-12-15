@@ -91,6 +91,14 @@ Correlação de Pearson
 </div>
 {% endif %}
 
+{% if grafico %}
+<div class="spacer"></div>
+<h2>Gráfico de Resultados — Correlação de Pearson</h2>
+<div class="grafico-container" style="background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:16px;">
+    {{ grafico | safe }}
+</div>
+{% endif %}
+
 <div class="spacer"></div>
 
 <section class="explicacao-teste">
@@ -142,6 +150,24 @@ Correlação de Pearson
             do ranqueamento.
         </li>
     </ul>
+
+    <h3>Tabela de Critérios Internos da Técnica</h3>
+    <div class="tabela-container" style="margin: 12px 0 18px 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Critério</th>
+                    <th>Regra Aplicada na Correlação de Pearson</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><b>Métrica / Unidade</b></td><td>Coeficiente linear de Pearson (<code>r</code>), adimensional no intervalo <code>[-1,0000 ; +1,0000]</code>.</td></tr>
+                <tr><td><b>Critério de Ordenação</b></td><td>Ordem decrescente do módulo <code>|r|</code> (intensidade linear independentemente do sinal).</td></tr>
+                <tr><td><b>Definição de TOP 1 / 3 / 5 / 10</b></td><td>Respectivamente a 1ª, as 3, as 5 e as 10 preditoras com maiores valores de <code>|r|</code>.</td></tr>
+                <tr><td><b>Pré-condições</b></td><td>Apenas colunas numéricas válidas do time selecionado; exclui a própria variável-alvo e pares sem variância.</td></tr>
+            </tbody>
+        </table>
+    </div>
 
     <h3>Critérios de Ranqueamento</h3>
     <p>

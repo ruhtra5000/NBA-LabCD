@@ -90,6 +90,14 @@ Correlação de Spearman
 </div>
 {% endif %}
 
+{% if grafico %}
+<div class="spacer"></div>
+<h2>Gráfico de Resultados — Correlação de Spearman</h2>
+<div class="grafico-container" style="background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:16px;">
+    {{ grafico | safe }}
+</div>
+{% endif %}
+
 <div class="spacer"></div>
 
 <section class="explicacao-teste">
@@ -144,6 +152,24 @@ Correlação de Spearman
             do ranqueamento.
         </li>
     </ul>
+
+    <h3>Tabela de Critérios Internos da Técnica</h3>
+    <div class="tabela-container" style="margin: 12px 0 18px 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Critério</th>
+                    <th>Regra Aplicada na Correlação de Spearman</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><b>Métrica / Unidade</b></td><td>Coeficiente monotônico de Spearman (<code>ρ</code>), adimensional no intervalo <code>[-1,0000 ; +1,0000]</code>.</td></tr>
+                <tr><td><b>Critério de Ordenação</b></td><td>Ordem decrescente do módulo <code>|ρ|</code> calculado sobre os postos (<i>ranks</i>) das observações.</td></tr>
+                <tr><td><b>Definição de TOP 1 / 3 / 5 / 10</b></td><td>Respectivamente a 1ª, as 3, as 5 e as 10 preditoras com maiores valores de <code>|ρ|</code>.</td></tr>
+                <tr><td><b>Pré-condições</b></td><td>Variáveis numéricas válidas do time selecionado; empates recebem postos médios; exclui a variável-alvo.</td></tr>
+            </tbody>
+        </table>
+    </div>
 
     <h3>Critérios de Ranqueamento</h3>
     <p>

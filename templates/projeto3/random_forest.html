@@ -102,6 +102,14 @@ Random Forest Feature Importance
 </div>
 {% endif %}
 
+{% if grafico %}
+<div class="spacer"></div>
+<h2>Gráfico de Resultados — Random Forest Feature Importance</h2>
+<div class="grafico-container" style="background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:16px;">
+    {{ grafico | safe }}
+</div>
+{% endif %}
+
 <div class="spacer"></div>
 
 <section class="explicacao-teste">
@@ -137,6 +145,24 @@ Random Forest Feature Importance
         <li>O ajuste usa as partidas do time selecionado com valores válidos nas colunas analisadas.</li>
         <li>A variável-alvo e as preditoras sem variação são excluídas do ranking.</li>
     </ul>
+
+    <h3>Tabela de Critérios Internos da Técnica</h3>
+    <div class="tabela-container" style="margin: 12px 0 18px 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Critério</th>
+                    <th>Regra Aplicada no Random Forest Feature Importance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><b>Métrica / Unidade</b></td><td>Importância normalizada por redução de impureza (proporção em <code>[0,0000 ; 1,0000]</code>, soma total = 1).</td></tr>
+                <tr><td><b>Hiperparâmetros</b></td><td><code>n_estimators=100</code>, <code>max_features="sqrt"</code>, <code>min_samples_leaf=3</code>, <code>random_state=42</code>.</td></tr>
+                <tr><td><b>Critério de Ordenação</b></td><td>Ordem decrescente de importância; referência de destaque: importância acima da média das preditoras.</td></tr>
+                <tr><td><b>Definição de TOP 1 / 3 / 5 / 10</b></td><td>Respectivamente a 1ª, as 3, as 5 e as 10 preditoras com maior redução média de impureza.</td></tr>
+            </tbody>
+        </table>
+    </div>
 
     <h3>Critérios de Ranqueamento</h3>
     <p>
